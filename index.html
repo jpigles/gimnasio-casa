@@ -552,7 +552,7 @@ document.addEventListener('pointermove',e=>{if(G.drag) G.yawOff=G.drag.y0-(e.cli
 /* ============ Gimnasio en Casa: rutina, estado y pantallas ============
    The 3D figure code above this point is copied at build time from the team app (index.html in the project root).
    Everything from here down belongs to this page only. Text shown to the reader is Spanish (Spain). */
-const APP_VERSION='2026.11.30.1242';
+const APP_VERSION='2026.11.30.1256';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=v=>(+v).toLocaleString('es-ES',{maximumFractionDigits:2});
@@ -798,9 +798,59 @@ if(!PEOPLE[ST.who]) ST.who='papa';
 Object.keys(PEOPLE).forEach(k=>{
   const p=ST.pos[k]; if(!p||!(p.m>=0&&p.m<MONTHS.length)) ST.pos[k]={m:0,n:Math.min(PER_MONTH-1,(ST.hist[k]||[]).length),y:1};
   const c=ST.cur[k]; if(c&&(!c.blocks||!c.rng)) ST.cur[k]=null;   /* an open session saved by an older version of the page */
+  /* sync[k].at = when this person's place in the plan (or list of deleted sessions) last changed on any device */
+  const y=(ST.sync=ST.sync||{})[k]; if(!y||typeof y!=='object'||!Array.isArray(y.del)) ST.sync[k]={at:(ST.hist[k]||[]).length||ST.pos[k].m||ST.pos[k].n?Date.now():0,del:[]};
 });
 let saveOk=true;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(ST));saveOk=true}catch(e){saveOk=false}}
+
+/* ============ Copia en internet ============
+   Both logs are also kept in a small online database (tools/supabase-casa.sql) so a lost or new phone does not lose them,
+   and so each phone can show both people. There is no PIN, by the owner's choice. The key below is a publishable key: public by design.
+   Sessions are only ever added; the place in the plan follows whichever device changed it last. An open, unfinished session stays on its phone. */
+const SB={url:'https://jdvosphdwfruiozmnpyw.supabase.co',key:'sb_publishable_c-x8-qus_iiaSSiOpWb7sg_yMU-Pg-x'};
+async function rpc(fn,args){
+  const ctl=new AbortController(), t=setTimeout(()=>ctl.abort(),12000);
+  try{const r=await fetch(SB.url+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'Content-Type':'application/json',apikey:SB.key},body:JSON.stringify(args||{}),signal:ctl.signal});
+    if(!r.ok) throw new Error('http '+r.status); return await r.json()}
+  finally{clearTimeout(t)}
+}
+/* nothing that comes from the database is trusted as it is: unknown exercises and impossible weights are dropped */
+const okSet=(e,x)=>!!x&&typeof x==='object'&&isFinite(+x.w)&&+x.w>=0&&+x.w<=(e.max||(e.load==='hand'?40:80))&&isFinite(+x.r)&&+x.r>=0&&+x.r<=300;
+function cleanSession(d,id){
+  if(!d||typeof d!=='object'||!DAYMETA[d.day]||!(+d.at>0)||!(+d.end>0)||!d.sets||typeof d.sets!=='object') return null;
+  const sets={}; Object.keys(d.sets).forEach(k=>{const e=EX[k], a=d.sets[k]; if(e&&Array.isArray(a)&&a.length&&a.length<=8&&a.every(x=>okSet(e,x))) sets[k]=a.map(x=>({w:+x.w,r:+x.r}))});
+  if(!Object.keys(sets).length) return null;
+  const o={id:String(id),day:d.day,at:+d.at,end:+d.end,light:Array.isArray(d.light)?d.light.filter(x=>EX[x]):[],stretch:!!d.stretch,sets};
+  if(d.m>=0&&d.m<MONTHS.length) o.m=+d.m; if(SCH[d.sch]) o.sch=d.sch; return o;
+}
+let syncing=false, lastSync=0, syncState='wait';
+function setSync(v){syncState=v; const el=$('sync-line'); if(el) el.textContent=syncText()}
+const syncText=()=>syncState==='ok'?'Guardado también en internet.':syncState==='off'?'Guardado en este móvil. Se subirá a internet cuando haya conexión.':'Comprobando la copia en internet…';
+async function sync(force){
+  if(syncing||(!force&&Date.now()-lastSync<30000)) return; syncing=true; lastSync=Date.now(); let ok=true, changed=false;
+  for(const who of Object.keys(PEOPLE)){
+    try{
+      const o=await rpc('casa_pull',{p_who:who}); if(!o||!o.ok) throw new Error('pull');
+      const remote={}; let rs=null; (o.docs||[]).forEach(x=>{ if(x.path==='state') rs=x.data; else if(/^s\//.test(x.path)) remote[x.path.slice(2)]=x.data });
+      const y=ST.sync[who], n0=y.del.length;
+      if(rs&&typeof rs==='object'){
+        if(Array.isArray(rs.del)) y.del=Array.from(new Set(y.del.concat(rs.del.map(String)))).slice(-600);
+        const p=rs.pos; if(+rs.at>y.at&&p&&p.m>=0&&p.m<MONTHS.length&&p.n>=0&&p.n<PER_MONTH){ST.pos[who]={m:+p.m,n:+p.n,y:+p.y>0?+p.y:1};y.at=+rs.at;changed=true}
+      }
+      const gone=new Set(y.del), have=new Set(ST.hist[who].map(x=>x.id)), h0=ST.hist[who].length;
+      Object.keys(remote).forEach(id=>{ if(have.has(id)||gone.has(id)) return; const c=cleanSession(remote[id],id); if(c){ST.hist[who].push(c);changed=true} });
+      ST.hist[who]=ST.hist[who].filter(x=>!gone.has(x.id)).sort((a,b)=>a.end-b.end);
+      if(y.del.length!==n0||ST.hist[who].length<h0) changed=true;
+      const up=ST.hist[who].filter(x=>!remote[x.id]).map(x=>({path:'s/'+x.id,data:x}));
+      const rdel=rs&&Array.isArray(rs.del)?rs.del.length:0;
+      if(y.at>((rs&&+rs.at)||0)||(y.at&&y.del.length>rdel)){ if(!(y.at>((rs&&+rs.at)||0))) y.at=Date.now(); up.push({path:'state',data:{at:y.at,pos:ST.pos[who],del:y.del}}) }
+      for(let i=0;i<up.length;i+=40){const r=await rpc('casa_put',{p_who:who,p_docs:up.slice(i,i+40)}); if(!r||!r.ok) throw new Error('put')}
+    }catch(e){ok=false}
+  }
+  syncing=false; if(changed){save(); if(ui.view!=='sesion') render()} setSync(ok?'ok':'off');
+}
+addEventListener('online',()=>sync(true));
 let ui={view:'entrenar',demo:null,confirm:null,confirmAt:0,openHist:null};
 const cur=()=>ST.cur[ST.who];
 const hist=()=>ST.hist[ST.who]||[];
@@ -868,7 +918,7 @@ function tick(){
 }
 setInterval(tick,250);
 async function keepAwake(){try{ if(navigator.wakeLock&&!wake){wake=await navigator.wakeLock.request('screen');wake.addEventListener('release',()=>wake=null)} }catch(e){} }
-document.addEventListener('visibilitychange',()=>{ if(!document.hidden){tick(); if(ui.view==='sesion'&&cur()) keepAwake()} });
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden){tick(); sync(); if(ui.view==='sesion'&&cur()) keepAwake()} });
 let toastT=null;
 function toast(msg){const t=$('toast');t.textContent=msg;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{t.hidden=true},3600)}
 
@@ -909,7 +959,7 @@ function viewEntrenar(){
   let s=`<header class="stack tight"><div class="eyebrow">Fuerza en casa · 2 días por semana</div><h1>Gimnasio en Casa</h1></header>
    <section class="stack tight"><p class="muted">¿Quién entrena?</p><div class="seg" role="group" aria-label="Quién entrena">${Object.keys(PEOPLE).map(k=>`<button data-act="who" data-v="${k}" aria-pressed="${ST.who===k}">${PEOPLE[k]}</button>`).join('')}</div></section>`;
   s+=monthCard()+dayCard(rec,true)+dayCard(other,false);
-  s+=`<p class="small muted">Deja al menos dos días entre una sesión y la siguiente, por ejemplo lunes y jueves. Los pesos y lo que apuntas se guardan solo en este móvil, por separado para ${PEOPLE.papa} y ${PEOPLE.mama}.</p>`;
+  s+=`<p class="small muted">Deja al menos dos días entre una sesión y la siguiente, por ejemplo lunes y jueves. Lo que apuntas se guarda por separado para ${PEOPLE.papa} y ${PEOPLE.mama}. <b id="sync-line">${syncText()}</b></p>`;
   if(!saveOk) s+=`<p class="small" style="color:var(--danger)">Este navegador no deja guardar datos, así que no se recordará lo que apuntes.</p>`;
   return s;
 }
@@ -994,6 +1044,9 @@ function viewGuia(){
    <li><b>Tres superseries:</b> dos ejercicios de músculos distintos, uno detrás de otro. Antes de la primera serie de cada ejercicio, una serie de prueba con la mitad de peso.</li>
    <li><b>Un bloque final</b> si sobra tiempo.</li>
    <li><b>5 minutos de estiramientos</b>, 30 segundos cada uno.</li></ol></section>
+  <section class="card stack"><h2>Dónde se guarda lo que apuntáis</h2>
+   <p>En el móvil y, además, en una copia en internet. Así no se pierde al cambiar de móvil y cada uno puede ver en el suyo lo que ha hecho el otro.</p>
+   <p class="small muted">La copia no lleva contraseña. Solo contiene fechas, pesos y repeticiones a nombre de «${PEOPLE.papa}» y «${PEOPLE.mama}». Una sesión a medias se queda en el móvil donde se empezó hasta que se termina.</p></section>
   <section class="card stack"><h2>Los pesos para empezar</h2>
    <p class="small">Son un punto de partida prudente, no una medida. Ajustadlos el primer día con la regla de las 2 o 3 repeticiones de sobra.</p>
    <div class="tablewrap"><table><tr><th>Ejercicio</th><th>${PEOPLE.papa}</th><th>${PEOPLE.mama}</th></tr>
@@ -1089,15 +1142,17 @@ const ACT={
     ST.hist[c.who].push({id:c.id,day:c.day,at:c.at,end:Date.now(),m:c.m,sch:c.sch,light:c.light||[],stretch:!!c.stretch,sets}); ST.cur[c.who]=null;
     /* the plan moves on by sessions done; a session started in an earlier month does not count twice */
     const p=ST.pos[c.who]; let msg='Sesión guardada. Buen trabajo.';
-    if(p.m===c.m){p.n++; if(p.n>=PER_MONTH){p.n=0; if(p.m>=MONTHS.length-1){p.m=LOOP_TO;p.y=(p.y||1)+1} else p.m++; msg='Mes terminado. El próximo día empieza el mes '+(p.m+1)+': '+MONTHS[p.m].name.toLowerCase()+'.'}}
-    save(); rest=null;ui.view='historial';ui.openHist=c.id;ui.confirm=null;render();window.scrollTo(0,0);toast(msg)
+    if(p.m===c.m){ST.sync[c.who].at=Date.now(); p.n++; if(p.n>=PER_MONTH){p.n=0; if(p.m>=MONTHS.length-1){p.m=LOOP_TO;p.y=(p.y||1)+1} else p.m++; msg='Mes terminado. El próximo día empieza el mes '+(p.m+1)+': '+MONTHS[p.m].name.toLowerCase()+'.'}}
+    save(); rest=null;ui.view='historial';ui.openHist=c.id;ui.confirm=null;render();window.scrollTo(0,0);toast(msg);sync(true)
   },
   discard(){ if(!twice('discard')){render();return} ST.cur[ST.who]=null;save();rest=null;ui.view='entrenar';render();window.scrollTo(0,0);toast('Sesión descartada')},
   'hist-open'(d){ui.openHist=ui.openHist===d.id?null:d.id;ui.confirm=null;render()},
-  'hist-del'(d){ if(!twice('del-'+d.id)){render();return} ST.hist[ST.who]=hist().filter(x=>x.id!==d.id);save();render();toast('Sesión borrada')},
+  'hist-del'(d){ if(!twice('del-'+d.id)){render();return} ST.hist[ST.who]=hist().filter(x=>x.id!==d.id);
+    const y=ST.sync[ST.who]; if(!y.del.includes(d.id)) y.del.push(d.id); y.at=Date.now();   /* remembered so the copy on the other phone goes too */
+    save();render();toast('Sesión borrada');sync(true)},
   'plan-move'(d){const v=+d.v, p=pos(); if(v===-1&&p.m===0) return; if(!twice('plan-'+v)){render();return}
     if(v===1){ if(p.m>=MONTHS.length-1){p.m=LOOP_TO;p.y=(p.y||1)+1} else p.m++ } else if(v===-1) p.m--;
-    p.n=0; save(); render(); toast('Ahora: mes '+(p.m+1)+', '+MONTHS[p.m].name.toLowerCase())}
+    p.n=0; ST.sync[ST.who].at=Date.now(); save(); render(); toast('Ahora: mes '+(p.m+1)+', '+MONTHS[p.m].name.toLowerCase()); sync(true)}
 };
 addEventListener('click',e=>{const b=e.target.closest('[data-act]'); if(!b||b.disabled) return; const f=ACT[b.dataset.act]; if(f) f(b.dataset)});
 addEventListener('input',e=>{const t=e.target, c=cur(); if(!c||!t.dataset) return;
@@ -1111,7 +1166,7 @@ addEventListener('change',e=>{const t=e.target, c=cur(); if(!c||!t.dataset) retu
   if(t.dataset.cardio){c.cardio=t.checked;save()}
   if(t.dataset.stretch){c.stretch=t.checked;save()}
 });
-render(); requestAnimationFrame(figFrame);
+render(); requestAnimationFrame(figFrame); sync(true);
 </script>
 
 <script>if('serviceWorker' in navigator) addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});</script>

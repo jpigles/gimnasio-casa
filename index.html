@@ -362,6 +362,9 @@ const ANIMS={
  boxsquat:{cam:35,cx:-.15,ko:.3,toe:12,ep:[-.2,-1,.4],eq:[{k:'bench',x:[-.66,-.2],z:[-.3,.3],h:.45},{k:'db',h:'M',ax:'y'}],seq:[[1,1600,450],[0,900,400]],f:[
   P(O({hR:[.2,1.3,.06],hL:[.2,1.3,-.06]},feet(0,.08,.17))),
   P(O({pel:[-.38,.56,0],t:28,hR:[.08,.94,.06],hL:[.08,.94,-.06]},feet(0,.08,.17)))]},
+ boxsquatbar:{cam:35,cx:-.15,ko:.3,toe:12,ep:[-.3,-1,.3],eq:[{k:'bench',x:[-.66,-.2],z:[-.3,.3],h:.45},{k:'barbell',len:1.35,r:.13,off:[-.06,.03,0]}],seq:[[1,1600,450],[0,900,400]],f:[
+  P(O({hR:[-.03,1.42,.34],hL:[-.03,1.42,-.34]},feet(0,.08,.19))),
+  P(O({pel:[-.38,.56,0],t:28,hR:[-.17,1,.34],hL:[-.17,1,-.34]},feet(0,.08,.19)))]},
  rdlbar:{cam:30,eq:[{k:'barbell'}],seq:[[1,1700,300],[0,900,400]],f:[
   P(O({},both([4,6,4,0]))),P(O({pel:[-.17,.87,0],t:60},both([-13,6,-13,0])))]},
  curl:{cam:40,eq:[{k:'db',h:'RL',ax:'z'}],seq:[[1,800,300],[0,1400,300]],f:[
@@ -554,7 +557,7 @@ document.addEventListener('pointermove',e=>{if(G.drag) G.yawOff=G.drag.y0-(e.cli
 /* ============ Gimnasio en Casa: rutina, estado y pantallas ============
    The 3D figure code above this point is copied at build time from the team app (index.html in the project root).
    Everything from here down belongs to this page only. Text shown to the reader is Spanish (Spain). */
-const APP_VERSION='2026.11.30.1308';
+const APP_VERSION='2026.11.30.1318';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=v=>(+v).toLocaleString('es-ES',{maximumFractionDigits:2});
@@ -603,26 +606,26 @@ function mapa(p,s){
    start: peso de partida para cada uno (0 = sin peso) · first: primer peso cuando se pasa de "sin peso" a cargar
    step: lo mínimo que se puede subir · reps: [mínimo, máximo] */
 const EX={
- prensa:{name:'Prensa de piernas',where:'Multigym · asiento de prensa',sets:3,reps:[10,12],load:'kg',start:{papa:36,mama:24},step:6,anim:'legpress',tempo:'Empuja en 2 segundos, vuelve en 3.',
+ prensa:{name:'Prensa de piernas',where:'Multigym · asiento de prensa',sets:3,reps:[10,12],load:'kg',start:{papa:48,mama:30},step:6,anim:'legpress',tempo:'Empuja en 2 segundos, vuelve en 3.',
   how:['Siéntate con la espalda y la cadera bien pegadas al respaldo. Pies en la plataforma a la anchura de los hombros, a media altura.','Empuja con todo el pie, talones incluidos, hasta casi estirar las piernas. No bloquees las rodillas.','Vuelve despacio hasta que las rodillas queden más o menos en ángulo recto.','Las rodillas apuntan hacia la punta de los pies. No dejes que se junten.'],
   p:['cuadriceps','gluteos'],s:['isquios'],feel:'En los muslos por delante y en los glúteos.',
   avoid:'Si lo notas en la zona lumbar, estás bajando demasiado y la cadera se despega del asiento. Acorta el recorrido.',
   errs:['Bloquear las rodillas al estirar.','Despegar la cadera o la espalda del respaldo.','Empujar solo con las puntas de los pies.'],
   tip:{papa:'Con poca movilidad de cadera, baja solo hasta donde la zona lumbar siga pegada al respaldo. Ese es tu recorrido de hoy; irá aumentando.'},
   video:'prensa de piernas en multiestación técnica correcta'},
- jalon:{name:'Jalón al pecho',where:'Multigym · polea alta con la barra larga',sets:3,reps:[10,12],load:'kg',start:{papa:30,mama:18},step:6,anim:'latpull',tempo:'Baja la barra en 2 segundos, súbela en 3.',
+ jalon:{name:'Jalón al pecho',where:'Multigym · polea alta con la barra larga',sets:3,reps:[10,12],load:'kg',start:{papa:36,mama:24},step:6,anim:'latpull',tempo:'Baja la barra en 2 segundos, súbela en 3.',
   how:['Agarra la barra algo más ancho que los hombros, con las palmas mirando al frente. Siéntate con los muslos sujetos bajo los rodillos.','Saca pecho e inclina el tronco un poco hacia atrás.','Lleva la barra a la parte alta del pecho tirando de los codos hacia abajo y hacia atrás.','Sube despacio hasta estirar casi del todo los brazos, sin encoger los hombros.'],
   p:['dorsales'],s:['biceps','espaldaAlta'],feel:'A los lados de la espalda, por debajo de las axilas. Los bíceps ayudan.',
   avoid:'Si solo lo notas en los brazos, piensa en bajar los codos, no en tirar con las manos.',
   errs:['Balancear el cuerpo para ayudarse.','Bajar la barra por detrás de la nuca.','Encoger los hombros hacia las orejas.'],
   video:'jalón al pecho polea alta técnica correcta'},
- pecho:{name:'Press de pecho en máquina',where:'Multigym · brazos de press',sets:3,reps:[10,12],load:'kg',start:{papa:24,mama:12},step:6,anim:'chestpress',tempo:'Empuja en 2 segundos, vuelve en 3.',
+ pecho:{name:'Press de pecho en máquina',where:'Multigym · brazos de press',sets:3,reps:[10,12],load:'kg',start:{papa:30,mama:18},step:6,anim:'chestpress',tempo:'Empuja en 2 segundos, vuelve en 3.',
   how:['Ajusta el asiento para que los agarres queden a la altura de la mitad del pecho.','Espalda y cabeza apoyadas, pies en el suelo, hombros hacia atrás y hacia abajo.','Empuja hacia delante hasta casi estirar los codos.','Vuelve despacio hasta que las manos queden a la altura del pecho.'],
   p:['pecho'],s:['hombros','triceps'],feel:'En el pecho. Los hombros por delante y los tríceps ayudan.',
   avoid:'Si molesta el hombro por delante, no lleves las manos tan atrás y baja un poco los codos.',
   errs:['Despegar los hombros del respaldo al empujar.','Subir los codos por encima de los hombros.','Dejar caer el peso de golpe.'],
   video:'press de pecho en máquina sentado técnica correcta'},
- puente:{name:'Puente de glúteo',where:'Suelo o esterilla · barra acolchada sobre la cadera',sets:3,reps:[10,12],load:'kg',start:{papa:10,mama:0},first:{papa:10,mama:10},step:5,anim:'bridgebar',tempo:'Sube en 1 segundo, aguanta 1 arriba, baja en 2.',
+ puente:{name:'Puente de glúteo',where:'Suelo o esterilla · barra acolchada sobre la cadera',sets:3,reps:[10,12],load:'kg',start:{papa:20,mama:10},step:5,anim:'bridgebar',tempo:'Sube en 1 segundo, aguanta 1 arriba, baja en 2.',
   how:['Túmbate boca arriba, rodillas dobladas y pies apoyados cerca de los glúteos, a la anchura de la cadera.','Si usas peso, coloca la barra con la funda acolchada sobre el pliegue de la cadera y sujétala con las manos.','Aprieta los glúteos y sube la cadera hasta que hombros, cadera y rodillas formen una línea.','Aguanta un segundo arriba y baja despacio.'],
   p:['gluteos'],s:['isquios'],feel:'En los glúteos, sobre todo arriba del todo.',
   avoid:'Si lo notas en la zona lumbar, estás arqueando la espalda. Sube menos y lleva las costillas hacia abajo.',
@@ -635,32 +638,32 @@ const EX={
   errs:['Girar los hombros o la cadera hacia el anclaje.','Hacerlo con prisa.','Aguantar la respiración.'],
   harder:'Cuando 10 repeticiones sean fáciles, da medio paso más lejos del anclaje.',
   video:'press pallof con banda elástica técnica'},
- granjero:{name:'Paseo del granjero',where:'Una mancuerna en cada mano, a lo largo de la sala',sets:2,reps:[30,40],unit:'s',load:'hand',start:{papa:7,mama:4},step:1,anim:'carry2',tempo:'Pasos cortos y tranquilos.',
+ granjero:{name:'Paseo del granjero',where:'Una mancuerna, o un disco de 10 kg cogido por las asas, en cada mano',sets:2,reps:[30,40],unit:'s',load:'hand',start:{papa:10,mama:7},step:1,anim:'carry2',tempo:'Pasos cortos y tranquilos.',
   how:['Coge una mancuerna en cada mano doblando las rodillas, con la espalda recta.','Ponte bien recto: hombros atrás y abajo, mirada al frente.','Camina con pasos cortos durante el tiempo marcado, sin inclinarte a los lados.','Deja las mancuernas en el suelo doblando las rodillas.'],
   p:['antebrazos','espaldaAlta'],s:['abdomen','oblicuos'],feel:'En las manos y antebrazos, en los hombros por arriba y en el abdomen.',
   avoid:'Si se te va el cuerpo hacia delante o a un lado, pesa demasiado.',
   errs:['Encoger los hombros.','Caminar mirando al suelo.','Soltar las mancuernas desde arriba.'],
   video:'paseo del granjero con mancuernas técnica'},
- sentadilla:{name:'Sentadilla al banco',where:'Banco detrás · mancuerna pegada al pecho cuando toque',sets:3,reps:[8,10],load:'kg',start:{papa:0,mama:0},first:{papa:7,mama:4},step:1,anim:'boxsquat',tempo:'Baja en 3 segundos, sube en 1 o 2.',
-  how:['Colócate de espaldas al banco, pies algo más abiertos que la cadera y puntas ligeramente hacia fuera.','Si usas peso, sujeta una mancuerna en vertical pegada al pecho.','Lleva la cadera atrás y baja despacio hasta tocar el banco, sin dejarte caer.','En cuanto lo toques, sube empujando el suelo con todo el pie. Pecho alto y rodillas en la línea de los pies.'],
+ sentadilla:{name:'Sentadilla al banco',where:'Banco detrás. Con peso al pecho o con barra, según la versión',sets:3,reps:[8,10],load:'kg',start:{papa:10,mama:4},step:1,anim:'boxsquat',tempo:'Baja en 3 segundos, sube en 1 o 2.',
+  how:['Colócate de espaldas al banco, pies algo más abiertos que la cadera y puntas ligeramente hacia fuera.','Sujeta el peso pegado al pecho, o lleva la barra sobre la parte alta de la espalda.','Lleva la cadera atrás y baja despacio hasta tocar el banco, sin dejarte caer.','En cuanto lo toques, sube empujando el suelo con todo el pie. Pecho alto y rodillas en la línea de los pies.'],
   p:['cuadriceps','gluteos'],s:['abdomen'],feel:'En los muslos por delante y en los glúteos.',
   avoid:'Si molestan las rodillas, lleva la cadera más atrás y reparte el peso en todo el pie.',
   errs:['Dejarse caer sobre el banco.','Juntar las rodillas al subir.','Levantar los talones.'],
   tip:{papa:'El banco marca hasta dónde bajas, así no tienes que pasar de lo que te permite la cadera. Si aún cuesta, sube la altura con un cojín firme o agárrate a algo fijo. Cuando sea fácil, quita el cojín.'},
   video:'sentadilla al cajón goblet técnica principiantes'},
- remo:{name:'Remo sentado en polea baja',where:'Multigym · polea baja',sets:3,reps:[10,12],load:'kg',start:{papa:30,mama:18},step:6,anim:'seatedrow',tempo:'Tira en 2 segundos, aguanta 1, suelta en 3.',
+ remo:{name:'Remo sentado en polea baja',where:'Multigym · polea baja',sets:3,reps:[10,12],load:'kg',start:{papa:36,mama:24},step:6,anim:'seatedrow',tempo:'Tira en 2 segundos, aguanta 1, suelta en 3.',
   how:['Siéntate frente a la polea baja, pies apoyados y rodillas un poco flexionadas. Espalda recta y pecho alto.','Tira del agarre hacia el ombligo, llevando los codos pegados al cuerpo hacia atrás.','Junta los omóplatos un segundo.','Estira los brazos despacio sin dejar que la espalda se redondee.'],
   p:['espaldaAlta','dorsales'],s:['biceps'],feel:'Entre los omóplatos y a los lados de la espalda.',
   avoid:'Si lo notas en la zona lumbar, te estás balanceando. El tronco se queda quieto.',
   errs:['Balancear el tronco adelante y atrás.','Encoger los hombros hacia las orejas.','Redondear la espalda al soltar.'],
   video:'remo sentado en polea baja técnica correcta'},
- hombros:{name:'Press de hombros con mancuernas',where:'Sentado en el banco, respaldo casi vertical',sets:3,reps:[8,10],load:'hand',start:{papa:4,mama:3},step:1,anim:'shoulderpress',tempo:'Sube en 2 segundos, baja en 3.',
+ hombros:{name:'Press de hombros con mancuernas',where:'Sentado en el banco, respaldo casi vertical',sets:3,reps:[8,10],load:'hand',start:{papa:7,mama:4},step:1,anim:'shoulderpress',tempo:'Sube en 2 segundos, baja en 3.',
   how:['Siéntate con la espalda apoyada en el respaldo y los pies en el suelo.','Mancuernas a la altura de los hombros, codos un poco por delante del cuerpo.','Empuja hacia arriba hasta casi estirar los brazos, sin chocar las mancuernas.','Baja despacio hasta la altura de las orejas.'],
   p:['hombros'],s:['triceps'],feel:'En los hombros. Los tríceps ayudan al final.',
   avoid:'Si pellizca el hombro, lleva los codos más hacia delante y no bajes tanto.',
   errs:['Arquear la zona lumbar.','Ayudarse con un impulso del cuerpo.','Abrir los codos del todo hacia los lados.'],
   video:'press de hombros con mancuernas sentado técnica'},
- femoral:{name:'Curl femoral de pie',where:'Multigym · rodillo inferior, una pierna cada vez',sets:2,reps:[10,12],side:'pierna',load:'kg',start:{papa:12,mama:6},step:6,anim:'legcurl',tempo:'Sube en 1 o 2 segundos, baja en 3.',
+ femoral:{name:'Curl femoral de pie',where:'Multigym · rodillo inferior, una pierna cada vez',sets:2,reps:[10,12],side:'pierna',load:'kg',start:{papa:18,mama:12},step:6,anim:'legcurl',tempo:'Sube en 1 o 2 segundos, baja en 3.',
   how:['De pie frente a la máquina, agárrate. Coloca el tobillo de una pierna detrás del rodillo inferior.','Sin mover el muslo, lleva el talón hacia el glúteo.','Aprieta un segundo arriba.','Baja en 3 segundos. Termina todas las repeticiones y cambia de pierna.'],
   p:['isquios'],s:['gemelos'],feel:'En la parte de atrás del muslo.',
   avoid:'Si se arquea la espalda o la cadera se va hacia delante, es demasiado peso.',
@@ -703,26 +706,26 @@ Object.assign(EX,{
   errs:['Arquear la zona lumbar.','Ir deprisa.','Aguantar la respiración.'],
   harder:'Cuando 8 por lado sean fáciles, baja la pierna más cerca del suelo.',
   video:'dead bug ejercicio abdominal técnica correcta'},
- curl:{name:'Curl de bíceps con mancuernas',where:'De pie, una mancuerna en cada mano',sets:2,reps:[10,12],load:'hand',start:{papa:6,mama:3},step:1,anim:'curl',tempo:'Sube en 2 segundos, baja en 3.',
+ curl:{name:'Curl de bíceps con mancuernas',where:'De pie, una mancuerna en cada mano',sets:2,reps:[10,12],load:'hand',start:{papa:7,mama:4},step:1,anim:'curl',tempo:'Sube en 2 segundos, baja en 3.',
   how:['De pie, brazos estirados a los lados y palmas mirando al frente.','Con los codos pegados al cuerpo, sube las mancuernas hacia los hombros.','Aprieta un segundo arriba.','Baja despacio hasta estirar los brazos.'],
   p:['biceps'],s:['antebrazos'],feel:'En la parte de delante del brazo.',
   avoid:'Si te balanceas para subir, pesa demasiado.',
   errs:['Mover los codos hacia delante.','Balancear el cuerpo.','Bajar solo a medias.'],
   video:'curl de bíceps con mancuernas de pie técnica'},
- triceps:{name:'Extensión de tríceps en polea alta',where:'Multigym · polea alta con la barra corta',sets:2,reps:[10,12],load:'kg',start:{papa:12,mama:6},step:6,anim:'pushdown',tempo:'Baja en 2 segundos, sube en 3.',
+ triceps:{name:'Extensión de tríceps en polea alta',where:'Multigym · polea alta con la barra corta',sets:2,reps:[10,12],load:'kg',start:{papa:18,mama:12},step:6,anim:'pushdown',tempo:'Baja en 2 segundos, sube en 3.',
   how:['De pie frente a la polea alta, agarra la barra con las palmas hacia abajo.','Pega los codos a los costados. Solo se mueven los antebrazos.','Empuja hacia abajo hasta estirar los brazos.','Sube despacio hasta que los antebrazos pasen un poco de la horizontal.'],
   p:['triceps'],s:[],feel:'En la parte de atrás del brazo.',
   avoid:'Si los codos se separan del cuerpo o los hombros se van hacia delante, baja el peso.',
   errs:['Separar los codos.','Echarse encima de la barra.','Subir de golpe.'],
   video:'extensión de tríceps en polea alta técnica'},
- escalon:{name:'Subida al escalón',where:'Escalón estable de unos 20 cm, junto a la pared',sets:3,reps:[8,10],side:'pierna',load:'hand',start:{papa:0,mama:0},first:{papa:4,mama:2},step:1,anim:'stepuplow',tempo:'Sube en 1 o 2 segundos, baja en 3.',
+ escalon:{name:'Subida al escalón',where:'Escalón estable de unos 20 cm, junto a la pared',sets:3,reps:[8,10],side:'pierna',load:'hand',start:{papa:0,mama:0},first:{papa:7,mama:4},step:1,anim:'stepuplow',tempo:'Sube en 1 o 2 segundos, baja en 3.',
   how:['Pon un pie entero encima del escalón.','Sube empujando con la pierna de arriba, sin impulsarte con la de abajo.','Ponte de pie del todo sobre el escalón.','Baja despacio con la misma pierna hasta tocar el suelo. Haz todas las repeticiones y cambia.'],
   p:['cuadriceps','gluteos'],s:['gemelos'],feel:'En el muslo y el glúteo de la pierna que está en el escalón.',
   avoid:'Si la rodilla se va hacia dentro, usa un escalón más bajo y agárrate.',
   errs:['Impulsarse con la pierna de abajo.','Dejarse caer al bajar.','Meter la rodilla hacia dentro.'],
   tip:{papa:'Apoya una mano en la pared las primeras semanas. Trabaja el equilibrio y la cadera sin tener que bajar mucho.'},
   video:'subida al cajón step up técnica principiantes'},
- remo1:{name:'Remo con mancuerna a una mano',where:'Una mano apoyada en el banco',sets:3,reps:[10,12],side:'lado',load:'hand',start:{papa:7,mama:4},step:1,anim:'sarow',tempo:'Sube en 2 segundos, baja en 3.',
+ remo1:{name:'Remo con mancuerna a una mano',where:'Una mano apoyada en el banco',sets:3,reps:[10,12],side:'lado',load:'hand',start:{papa:10,mama:7},step:1,anim:'sarow',tempo:'Sube en 2 segundos, baja en 3.',
   how:['Apoya una mano en el banco, con la espalda recta y casi paralela al suelo.','Con la otra mano, deja colgar la mancuerna con el brazo estirado.','Sube el codo hacia la cadera, pegado al cuerpo.','Baja despacio. Termina las repeticiones y cambia de lado.'],
   p:['dorsales','espaldaAlta'],s:['biceps'],feel:'En el lateral de la espalda del brazo que tira.',
   avoid:'Si el tronco gira para subir la mancuerna, pesa demasiado.',
@@ -800,6 +803,9 @@ const LV={
   {n:'En el banco',t:'Manos en el banco. Es la versión de la figura.'},
   {n:'De rodillas',t:'En el suelo, con las rodillas apoyadas y el cuerpo recto de la cabeza a las rodillas.',anim:'pushup'},
   {n:'Completa',t:'En el suelo, apoyado en las manos y en las puntas de los pies.',anim:'pushup'}]},
+ sentadilla:{def:0,list:[
+  {n:'Con peso al pecho',t:'Sujeta una mancuerna en vertical, o un disco de 10 kg por las asas, pegado al pecho. Es la versión de la figura.'},
+  {n:'Con barra',t:'La barra sobre la parte alta de la espalda, con la almohadilla puesta. Sácala de los soportes, da un paso atrás y siéntate al banco. Coloca los topes de seguridad un poco por debajo de donde queda la barra cuando estás sentado.',anim:'boxsquatbar',over:{start:{papa:20,mama:10},step:2.5,min:10,max:60}}]},
  birddog:{def:1,list:[
   {n:'Solo la pierna',t:'Las dos manos se quedan en el suelo. Estira solo una pierna hacia atrás y aguanta.'},
   {n:'Brazo y pierna',t:'Brazo de un lado y pierna del otro a la vez. Es la versión de la figura.'},
@@ -881,6 +887,7 @@ function cleanSession(d,id){
   const o={id:String(id),day:d.day,at:+d.at,end:+d.end,light:Array.isArray(d.light)?d.light.filter(x=>EX[x]):[],stretch:!!d.stretch,sets};
   if(d.m>=0&&d.m<MONTHS.length) o.m=+d.m; if(SCH[d.sch]) o.sch=d.sch;
   if(d.lv&&typeof d.lv==='object'){o.lv={}; Object.keys(d.lv).forEach(k=>{ if(LV[k]) o.lv[k]=lvFix(k,+d.lv[k]) })}
+  if(d.eff&&typeof d.eff==='object'){o.eff={}; Object.keys(d.eff).forEach(k=>{ if(EX[k]&&['easy','ok','hard'].includes(d.eff[k])) o.eff[k]=d.eff[k] })}
   return o;
 }
 let syncing=false, lastSync=0, syncState='wait';
@@ -928,22 +935,31 @@ const unitW=e=>e.unit==='s'?' segundos':' repeticiones';
 /* what to do today, from the last time this person did the exercise at normal speed:
    every set at the top of the range -> go up and return to the low number · far below the range (a heavy month just ended) -> one step down
    otherwise the same weight and one more repetition. In the fast month the weight is one step under the usual one and stays there. */
+/* the exercise as the chosen version changes it (the barbell squat has its own starting weight and steps) */
+const exOf=id=>{const L=LV[id], v=L&&L.list[lvOf(id)]; return v&&v.over?Object.assign({},EX[id],v.over):EX[id]};
 function plan(id,sch){
-  const e=EX[id], r=repsFor(id,sch), h=hist(), fast=lightIn(id,sch); let last=null;
-  /* a different version of a body-weight exercise starts again from the low number */
-  for(let i=h.length-1;i>=0&&!last;i--){const s=h[i].sets&&h[i].sets[id]; if(s&&s.length&&!(h[i].light||[]).includes(id)&&(!LV[id]||lvIn(h[i],id)===lvOf(id))) last=s}
+  const e=exOf(id), r=repsFor(id,sch), h=hist(), fast=lightIn(id,sch), wt=weighted(e); let last=null, ef=null;
+  /* a different version of an exercise starts again from its own starting point */
+  for(let i=h.length-1;i>=0&&!last;i--){const s=h[i].sets&&h[i].sets[id]; if(s&&s.length&&!(h[i].light||[]).includes(id)&&(!LV[id]||lvIn(h[i],id)===lvOf(id))){last=s;ef=(h[i].eff||{})[id]||null}}
   if(!last){const w=e.start?e.start[ST.who]:null; return {w:fast&&w>0?Math.max(e.min||0,w-e.step):w,r:fast?r[1]:r[0],first:true,fast}}
   const w=Math.max.apply(null,last.map(x=>+x.w||0)), low=Math.min.apply(null,last.map(x=>+x.r||0));
   if(fast) return {w:w>0?Math.max(e.min||0,w-e.step):w,r:r[1],fast:true,lastW:w};
-  if(low>=r[1]&&weighted(e)){const steps=e.step>=5?1+(low-r[1]>=6?1:0):Math.min(3,1+Math.floor((low-r[1])/3));
-    let nw=w>0?w+steps*e.step:(e.first?e.first[ST.who]:e.step);
+  const canDown=wt&&w>0&&w-e.step>=(e.min||0)&&w-e.step>0;
+  const goUp=(steps,why)=>{let nw=w>0?w+steps*e.step:(e.first?e.first[ST.who]:e.step);
     if(e.max&&nw>e.max){ if(w>=e.max) return {w:e.max,r:r[1],lastW:w,atMax:true}; nw=e.max }
-    return {w:nw,r:r[0],up:true,lastW:w}}
-  if(low<r[0]-1&&weighted(e)&&w>0&&w-e.step>=(e.min||0)&&w-e.step>0) return {w:w-e.step,r:r[0],down:true,lastW:w};
+    return {w:nw,r:r[0],up:true,easy:why==='easy',lastW:w}};
+  /* how it felt comes first: "hard" never goes up, "easy" goes up as soon as the low number was reached */
+  if(wt&&ef==='hard'){ if(low<r[0]&&canDown) return {w:w-e.step,r:r[0],down:true,hard:true,lastW:w}; return {w,r:Math.min(r[1],Math.max(r[0],low)),lastW:w,hold:true} }
+  if(wt&&low>=r[1]) return goUp(e.step>=5?1+(low-r[1]>=6?1:0):Math.min(3,1+Math.floor((low-r[1])/3)));
+  if(wt&&ef==='easy'&&low>=r[0]) return goUp(1,'easy');
+  if(low<r[0]-1&&canDown) return {w:w-e.step,r:r[0],down:true,lastW:w};
   return {w,r:Math.min(r[1],Math.max(r[0],low+(low>=r[1]?0:1))),lastW:w,top:low>=r[1]};
 }
 function advice(id,pl,r){
-  const e=EX[id], L=w=>loadTxt(e,w).toLowerCase();
+  const e=exOf(id), L=w=>loadTxt(e,w).toLowerCase();
+  if(pl.hold) return 'La última vez fue duro con '+L(pl.w)+'. Repite el mismo peso hasta que salga con margen.';
+  if(pl.down&&pl.hard) return 'La última vez fue duro y no llegaste al número mínimo. Hoy baja de '+L(pl.lastW)+' a '+L(pl.w)+'.';
+  if(pl.up&&pl.easy) return 'La última vez te resultó fácil con '+L(pl.lastW)+'. Hoy sube a '+L(pl.w)+' y haz '+r[0]+unitW(e)+'.';
   if(pl.fast) return 'Mes rápido: '+L(pl.w)+', menos de lo habitual. Sube en 1 segundo y baja en 3. Te tienen que sobrar 4 o 5 repeticiones. No subas el peso.';
   if(pl.first) return weighted(e)?'Peso para empezar. Al acabar la serie deberías poder hacer 2 o 3 repeticiones más. Si te sobran muchas más, sube; si la última sale torcida, baja.':'Empieza por el número bajo y ve sumando.';
   if(pl.atMax) return 'Ya usas todo el peso que hay ('+L(pl.w)+'). Para que siga costando, baja en 5 segundos en cada repetición'+(id==='prensa'?', o haz la prensa con una sola pierna y la mitad de peso.':'.');
@@ -1030,7 +1046,7 @@ function viewEntrenar(){
   return s;
 }
 function exCard(c,id){
-  const e=EX[id], sets=c.sets[id], pl=c.plan[id]||{}, r=c.rng[id], n=nextOf(c), open=ui.demo===id, wt=weighted(e), ww=warmW(e,sets[0].w), tip=e.tip&&e.tip[c.who], fast=(c.light||[]).includes(id);
+  const e=exOf(id), sets=c.sets[id], pl=c.plan[id]||{}, r=c.rng[id], n=nextOf(c), open=ui.demo===id, wt=weighted(e), ww=warmW(e,sets[0].w), tip=e.tip&&e.tip[c.who], fast=(c.light||[]).includes(id);
   let h=`<section class="card ex" id="ex-${id}"><div class="ex-head"><span class="code">${codeOf(c.blocks,id)}</span><div class="grow"><h3>${esc(e.name)}</h3><span class="small muted">${esc(e.where)}</span></div></div>
    <div class="row"><span class="target">${sets.length} × ${esc(repsTxt(e,r))}</span><span class="grow"></span><span class="pill">${esc(loadTxt(e,sets[0].w))}</span></div>
    <p class="small">${esc(advice(id,pl,r))}</p>`;
@@ -1046,7 +1062,10 @@ function exCard(c,id){
      ${wt?`<input id="w-${id}-${i}" type="number" inputmode="decimal" step="0.5" min="0" value="${esc(st.w)}" data-ex="${id}" data-i="${i}" data-f="w" aria-label="Kilos, serie ${i+1}">`:''}
      <input id="r-${id}-${i}" type="number" inputmode="numeric" step="1" min="0" value="${esc(st.r)}" data-ex="${id}" data-i="${i}" data-f="r" aria-label="${e.unit==='s'?'Segundos':'Repeticiones'}, serie ${i+1}">
      <button data-act="done" data-id="${id}" data-i="${i}" aria-pressed="${!!st.done}">${st.done?'Hecha':'Marcar'}</button></div>`});
-  return h+'</div></section>';
+  h+='</div>';
+  if(wt&&!fast&&sets.some(s=>s.done)){const v=(c.eff||{})[id]||'';
+    h+='<div class="stack tight"><span class="small muted">¿Cómo va de peso?</span><div class="seg" role="group" aria-label="Cómo va de peso">'+[['easy','Fácil'],['ok','Bien'],['hard','Duro']].map(x=>'<button data-act="eff" data-id="'+id+'" data-v="'+x[0]+'" aria-pressed="'+(v===x[0])+'">'+x[1]+'</button>').join('')+'</div><p class="small muted">Fácil: te sobran 4 repeticiones o más. Bien: te sobran 2 o 3. Duro: no te sobra ninguna.</p></div>'}
+  return h+'</section>';
 }
 function stretchCard(c){
   let h=`<div class="block"><div class="block-h"><h2>Estiramientos · 5 minutos</h2><p class="small muted">Con el cuerpo caliente. Mantén cada uno 30 segundos, con tensión suave: sin dolor y sin rebotes. Respira despacio.</p></div><section class="card stack">`;
@@ -1098,7 +1117,7 @@ function viewGuia(){
   <section class="card stack"><h2>Las reglas, en corto</h2><ol>
    <li><b>Dos días por semana</b>, con al menos dos días entre uno y otro. Un día toca el A y el siguiente el B.</li>
    <li><b>El peso correcto</b> es el que te deja terminar la serie pudiendo hacer 2 o 3 repeticiones más con buena técnica. No hace falta llegar al límite.</li>
-   <li><b>Cuándo subir:</b> cuando todas las series lleguen al número alto de repeticiones, la aplicación propone subir lo mínimo y volver al número bajo. La máquina sube de 6 en 6 kg, que es mucho: por eso primero se suman repeticiones.</li>
+   <li><b>Cuándo subir:</b> cuando todas las series lleguen al número alto de repeticiones, la aplicación propone subir lo mínimo y volver al número bajo. La máquina sube de 6 en 6 kg, que es mucho: por eso primero se suman repeticiones. Al acabar cada ejercicio con peso, marcad si ha sido fácil, bien o duro: si fue fácil, la próxima vez se sube sin esperar al número alto.</li>
    <li><b>Despacio al volver.</b> La parte en la que el peso baja dura unos 3 segundos. Sin tirones ni rebotes.</li>
    <li><b>Respira.</b> Suelta el aire al hacer la fuerza y cógelo al volver. No aguantes la respiración.</li>
    <li><b>Descansos cortos.</b> Unos 30 segundos al cambiar de ejercicio y 60 al acabar la vuelta. El reloj de abajo avisa con un pitido.</li></ol></section>
@@ -1115,7 +1134,7 @@ function viewGuia(){
    <p>En el móvil y, además, en una copia en internet. Así no se pierde al cambiar de móvil y cada uno puede ver en el suyo lo que ha hecho el otro.</p>
    <p class="small muted">La copia no lleva contraseña. Solo contiene fechas, pesos y repeticiones a nombre de «${PEOPLE.papa}» y «${PEOPLE.mama}». Una sesión a medias se queda en el móvil donde se empezó hasta que se termina.</p></section>
   <section class="card stack"><h2>Los pesos para empezar</h2>
-   <p class="small">Son un punto de partida prudente, no una medida. Ajustadlos el primer día con la regla de las 2 o 3 repeticiones de sobra. En mancuernas tenéis el par de 4 kg, el par de 7 kg y las ajustables con discos: usad lo que más se acerque.</p>
+   <p class="small">Son un punto de partida prudente, no una medida. Ajustadlos el primer día con la regla de las 2 o 3 repeticiones de sobra. En mancuernas tenéis el par de 4 kg, el par de 7 kg y las ajustables con discos: usad lo que más se acerque. Los discos de 10 kg con asas también sirven como mancuerna.</p>
    <div class="tablewrap"><table><tr><th>Ejercicio</th><th>${PEOPLE.papa}</th><th>${PEOPLE.mama}</th></tr>
    ${Object.keys(EX).filter(id=>EX[id].start).map(id=>{const e=EX[id];return `<tr><td>${esc(e.name)}</td><td>${esc(loadTxt(e,e.start.papa))}</td><td>${esc(loadTxt(e,e.start.mama))}</td></tr>`}).join('')}</table></div></section>
   <section class="card stack"><h2>Por qué está hecha así</h2>
@@ -1189,8 +1208,17 @@ const ACT={
   pause(){G.paused=!G.paused;const b=$('pause-btn'); if(b) b.textContent=G.paused?'Reproducir':'Pausa'},
   level(d){ if(!LV[d.id]) return; const v=lvFix(d.id,+d.v); if(v===lvOf(d.id)) return; ST.lvl[ST.who][d.id]=v; ST.sync[ST.who].at=Date.now();
     /* in an open session the sets not done yet restart at the low number for the new version */
-    const c=cur(); if(c&&c.sets[d.id]){(c.lv=c.lv||{})[d.id]=v; const q=plan(d.id,c.sch); c.plan[d.id]=q; c.sets[d.id].forEach(s=>{ if(!s.done) s.r=q.r })}
+    const c=cur(); if(c&&c.sets[d.id]){(c.lv=c.lv||{})[d.id]=v; const q=plan(d.id,c.sch); c.plan[d.id]=q; c.sets[d.id].forEach(s=>{ if(!s.done){s.r=q.r; if(q.w!=null) s.w=q.w} })}
     save(); render(); sync(true)},
+  eff(d){const c=cur(), e=c&&c.sets[d.id]&&exOf(d.id); if(!e||!['easy','ok','hard'].includes(d.v)) return; c.eff=c.eff||{};
+    if(c.eff[d.id]===d.v){delete c.eff[d.id];save();render();return}
+    c.eff[d.id]=d.v;
+    /* sets still to do follow at once: one step up after "easy", one step down after "hard" */
+    const todo=c.sets[d.id].filter(s=>!s.done), dn=c.sets[d.id].filter(s=>s.done), w=dn.length?+dn[dn.length-1].w||0:0; let nw=null;
+    if(todo.length&&d.v==='easy') nw=Math.min(e.max||1e9,w>0?w+e.step:(e.first?e.first[c.who]:e.step));
+    if(todo.length&&d.v==='hard'&&w>0&&w-e.step>=(e.min||0)&&w-e.step>0) nw=w-e.step;
+    if(nw!=null&&nw!==w){todo.forEach(s=>{s.w=nw}); toast('Las series que quedan, con '+loadTxt(e,nw).toLowerCase())}
+    save();render()},
   cardio(){armAudio();keepAwake();startRest(300,'Calentando','Calentamiento hecho')},
   stretch(d){const x=STRETCH.find(y=>y.id===d.id); if(!x) return; armAudio();keepAwake();startRest(30,'Estirando',x.both?'Cambia de lado, o pasa al siguiente':'Siguiente estiramiento'); rest.name=x.name; tick()},
   done(d){
@@ -1210,7 +1238,7 @@ const ACT={
     const c=cur(); if(!c) return; const sets={};
     Object.keys(c.sets).forEach(id=>{const dn=c.sets[id].filter(s=>s.done).map(s=>({w:+s.w||0,r:+s.r||0})); if(dn.length) sets[id]=dn});
     if(!Object.keys(sets).length){toast('Marca al menos una serie como hecha, o descarta la sesión');return}
-    ST.hist[c.who].push({id:c.id,day:c.day,at:c.at,end:Date.now(),m:c.m,sch:c.sch,light:c.light||[],lv:c.lv||{},stretch:!!c.stretch,sets}); ST.cur[c.who]=null;
+    ST.hist[c.who].push({id:c.id,day:c.day,at:c.at,end:Date.now(),m:c.m,sch:c.sch,light:c.light||[],lv:c.lv||{},eff:c.eff||{},stretch:!!c.stretch,sets}); ST.cur[c.who]=null;
     /* the plan moves on by sessions done; a session started in an earlier month does not count twice */
     const p=ST.pos[c.who]; let msg='Sesión guardada. Buen trabajo.';
     if(p.m===c.m){ST.sync[c.who].at=Date.now(); p.n++; if(p.n>=PER_MONTH){p.n=0; if(p.m>=MONTHS.length-1){p.m=LOOP_TO;p.y=(p.y||1)+1} else p.m++; msg='Mes terminado. El próximo día empieza el mes '+(p.m+1)+': '+MONTHS[p.m].name.toLowerCase()+'.'}}

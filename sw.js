@@ -1,5 +1,5 @@
 /* Service worker: lets the page open without signal and keeps it on the latest version. */
-const V='2026.11.30.1308', CORE='core-'+V, RT='runtime-v1';
+const V='2026.11.30.1318', CORE='core-'+V, RT='runtime-v1';
 const SHELL=['./','manifest.webmanifest','icon-192.png','icon-512.png','icon-180.png'];
 const LIBS=['https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'];
 self.addEventListener('install',e=>{e.waitUntil(Promise.all([caches.open(CORE).then(c=>c.addAll(SHELL)),caches.open(RT).then(c=>Promise.all(LIBS.map(u=>c.match(u).then(m=>m||c.add(u).catch(()=>{})))))]).then(()=>self.skipWaiting()))});

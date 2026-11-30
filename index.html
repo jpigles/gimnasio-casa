@@ -62,6 +62,8 @@ button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{o
 a{color:var(--primary);font-weight:700}
 .seg{display:flex;background:var(--sunk);border-radius:14px;padding:4px;gap:4px}
 .seg button{flex:1;border:0;background:transparent;min-height:46px;padding:6px 8px;color:var(--muted)}
+.seg.wrap{flex-wrap:wrap}
+.seg.wrap button{flex:1 1 40%;font-size:.95rem}
 .seg button[aria-pressed="true"]{background:var(--surface);color:var(--fg);box-shadow:0 1px 2px rgba(0,0,0,.18)}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px}
 .card.next{border-color:var(--primary);border-width:2px}
@@ -552,7 +554,7 @@ document.addEventListener('pointermove',e=>{if(G.drag) G.yawOff=G.drag.y0-(e.cli
 /* ============ Gimnasio en Casa: rutina, estado y pantallas ============
    The 3D figure code above this point is copied at build time from the team app (index.html in the project root).
    Everything from here down belongs to this page only. Text shown to the reader is Spanish (Spain). */
-const APP_VERSION='2026.11.30.1256';
+const APP_VERSION='2026.11.30.1308';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=v=>(+v).toLocaleString('es-ES',{maximumFractionDigits:2});
@@ -626,25 +628,25 @@ const EX={
   avoid:'Si lo notas en la zona lumbar, estás arqueando la espalda. Sube menos y lleva las costillas hacia abajo.',
   errs:['Arquear la espalda arriba.','Empujar con las puntas en vez de con los talones.','Subir con impulso.'],
   video:'puente de glúteo con barra en el suelo técnica'},
- pallof:{name:'Press Pallof con goma',where:'Goma elástica atada a la máquina o a la barra de la pared, a la altura del pecho',sets:2,reps:[8,10],side:'lado',load:'band',anim:'pallof',tempo:'Aguanta 2 segundos con los brazos estirados.',
+ pallof:{name:'Press Pallof con goma',where:'Goma elástica atada a la máquina, a la altura del pecho',sets:2,reps:[8,10],side:'lado',load:'band',anim:'pallof',tempo:'Aguanta 2 segundos con los brazos estirados.',
   how:['Ponte de lado al punto donde está atada la goma, con los pies algo más abiertos que la cadera.','Sujeta la goma con las dos manos pegadas al pecho y aléjate hasta que tire.','Estira los brazos al frente y aguanta 2 segundos. La goma intenta girarte y tú no la dejas.','Vuelve al pecho. Haz todas las repeticiones y cambia de lado.'],
   p:['oblicuos','abdomen'],s:['gluteos'],feel:'En el abdomen y en el costado, como una faja que se aprieta.',
   avoid:'Si los hombros se encogen o el tronco gira, aléjate menos del anclaje.',
   errs:['Girar los hombros o la cadera hacia el anclaje.','Hacerlo con prisa.','Aguantar la respiración.'],
   harder:'Cuando 10 repeticiones sean fáciles, da medio paso más lejos del anclaje.',
   video:'press pallof con banda elástica técnica'},
- granjero:{name:'Paseo del granjero',where:'Una mancuerna en cada mano, a lo largo de la sala',sets:2,reps:[30,40],unit:'s',load:'hand',start:{papa:10,mama:6},step:2,anim:'carry2',tempo:'Pasos cortos y tranquilos.',
+ granjero:{name:'Paseo del granjero',where:'Una mancuerna en cada mano, a lo largo de la sala',sets:2,reps:[30,40],unit:'s',load:'hand',start:{papa:7,mama:4},step:1,anim:'carry2',tempo:'Pasos cortos y tranquilos.',
   how:['Coge una mancuerna en cada mano doblando las rodillas, con la espalda recta.','Ponte bien recto: hombros atrás y abajo, mirada al frente.','Camina con pasos cortos durante el tiempo marcado, sin inclinarte a los lados.','Deja las mancuernas en el suelo doblando las rodillas.'],
   p:['antebrazos','espaldaAlta'],s:['abdomen','oblicuos'],feel:'En las manos y antebrazos, en los hombros por arriba y en el abdomen.',
   avoid:'Si se te va el cuerpo hacia delante o a un lado, pesa demasiado.',
   errs:['Encoger los hombros.','Caminar mirando al suelo.','Soltar las mancuernas desde arriba.'],
   video:'paseo del granjero con mancuernas técnica'},
- sentadilla:{name:'Sentadilla al banco',where:'Banco detrás · mancuerna pegada al pecho cuando toque',sets:3,reps:[8,10],load:'kg',start:{papa:0,mama:0},first:{papa:6,mama:4},step:2,anim:'boxsquat',tempo:'Baja en 3 segundos, sube en 1 o 2.',
+ sentadilla:{name:'Sentadilla al banco',where:'Banco detrás · mancuerna pegada al pecho cuando toque',sets:3,reps:[8,10],load:'kg',start:{papa:0,mama:0},first:{papa:7,mama:4},step:1,anim:'boxsquat',tempo:'Baja en 3 segundos, sube en 1 o 2.',
   how:['Colócate de espaldas al banco, pies algo más abiertos que la cadera y puntas ligeramente hacia fuera.','Si usas peso, sujeta una mancuerna en vertical pegada al pecho.','Lleva la cadera atrás y baja despacio hasta tocar el banco, sin dejarte caer.','En cuanto lo toques, sube empujando el suelo con todo el pie. Pecho alto y rodillas en la línea de los pies.'],
   p:['cuadriceps','gluteos'],s:['abdomen'],feel:'En los muslos por delante y en los glúteos.',
   avoid:'Si molestan las rodillas, lleva la cadera más atrás y reparte el peso en todo el pie.',
   errs:['Dejarse caer sobre el banco.','Juntar las rodillas al subir.','Levantar los talones.'],
-  tip:{papa:'El banco marca hasta dónde bajas, así no tienes que pasar de lo que te permite la cadera. Si aún cuesta, sube la altura con un cojín firme o agárrate a la barra de la pared. Cuando sea fácil, quita el cojín.'},
+  tip:{papa:'El banco marca hasta dónde bajas, así no tienes que pasar de lo que te permite la cadera. Si aún cuesta, sube la altura con un cojín firme o agárrate a algo fijo. Cuando sea fácil, quita el cojín.'},
   video:'sentadilla al cajón goblet técnica principiantes'},
  remo:{name:'Remo sentado en polea baja',where:'Multigym · polea baja',sets:3,reps:[10,12],load:'kg',start:{papa:30,mama:18},step:6,anim:'seatedrow',tempo:'Tira en 2 segundos, aguanta 1, suelta en 3.',
   how:['Siéntate frente a la polea baja, pies apoyados y rodillas un poco flexionadas. Espalda recta y pecho alto.','Tira del agarre hacia el ombligo, llevando los codos pegados al cuerpo hacia atrás.','Junta los omóplatos un segundo.','Estira los brazos despacio sin dejar que la espalda se redondee.'],
@@ -652,7 +654,7 @@ const EX={
   avoid:'Si lo notas en la zona lumbar, te estás balanceando. El tronco se queda quieto.',
   errs:['Balancear el tronco adelante y atrás.','Encoger los hombros hacia las orejas.','Redondear la espalda al soltar.'],
   video:'remo sentado en polea baja técnica correcta'},
- hombros:{name:'Press de hombros con mancuernas',where:'Sentado en el banco, respaldo casi vertical',sets:3,reps:[8,10],load:'hand',start:{papa:6,mama:3},step:1,anim:'shoulderpress',tempo:'Sube en 2 segundos, baja en 3.',
+ hombros:{name:'Press de hombros con mancuernas',where:'Sentado en el banco, respaldo casi vertical',sets:3,reps:[8,10],load:'hand',start:{papa:4,mama:3},step:1,anim:'shoulderpress',tempo:'Sube en 2 segundos, baja en 3.',
   how:['Siéntate con la espalda apoyada en el respaldo y los pies en el suelo.','Mancuernas a la altura de los hombros, codos un poco por delante del cuerpo.','Empuja hacia arriba hasta casi estirar los brazos, sin chocar las mancuernas.','Baja despacio hasta la altura de las orejas.'],
   p:['hombros'],s:['triceps'],feel:'En los hombros. Los tríceps ayudan al final.',
   avoid:'Si pellizca el hombro, lleva los codos más hacia delante y no bajes tanto.',
@@ -664,7 +666,7 @@ const EX={
   avoid:'Si se arquea la espalda o la cadera se va hacia delante, es demasiado peso.',
   errs:['Dar tirones.','Mover el muslo hacia delante.','Dejar caer el peso.'],
   video:'curl femoral de pie en máquina multiestación técnica'},
- flexiones:{name:'Flexiones inclinadas',where:'Manos en el banco, o en la barra de la pared para que sea más fácil',sets:2,reps:[8,12],load:null,anim:'inclinepush',tempo:'Baja en 3 segundos, sube en 1.',
+ flexiones:{name:'Flexiones',where:'En un apoyo alto, en el banco o en el suelo, según la versión',sets:2,reps:[8,12],load:null,anim:'inclinepush',tempo:'Baja en 3 segundos, sube en 1.',
   how:['Apoya las manos en el banco, algo más abiertas que los hombros, y da unos pasos atrás.','Cuerpo recto de la cabeza a los talones, con el abdomen y los glúteos apretados.','Baja el pecho hacia el apoyo, con los codos a unos 45 grados del cuerpo.','Empuja hasta estirar los brazos.'],
   p:['pecho'],s:['triceps','hombros','abdomen'],feel:'En el pecho y en los tríceps. El abdomen trabaja para mantenerte recto.',
   avoid:'Si se hunde la cadera o molesta la zona lumbar, usa un apoyo más alto.',
@@ -678,8 +680,8 @@ const EX={
   errs:['Arquear la zona lumbar al subir la pierna.','Girar la cadera.','Hacerlo deprisa.'],
   harder:'Cuando 8 por lado sean fáciles, aguanta 5 segundos en cada una.',
   video:'bird dog ejercicio técnica correcta'},
- talones:{name:'Elevación de talones',where:'De pie, agarrado a la barra de la pared',sets:2,reps:[12,15],load:null,anim:'calfraise',tempo:'Sube en 1 segundo, aguanta 1, baja en 3.',
-  how:['De pie, pies a la anchura de la cadera, una mano en la barra de la pared para el equilibrio.','Sube sobre las puntas todo lo que puedas.','Aguanta un segundo arriba.','Baja despacio hasta apoyar los talones.'],
+ talones:{name:'Elevación de talones',where:'De pie, cerca de una pared',sets:2,reps:[12,15],load:null,anim:'calfraise',tempo:'Sube en 1 segundo, aguanta 1, baja en 3.',
+  how:['De pie, pies a la anchura de la cadera, una mano en la pared para el equilibrio.','Sube sobre las puntas todo lo que puedas.','Aguanta un segundo arriba.','Baja despacio hasta apoyar los talones.'],
   p:['gemelos'],s:[],feel:'En los gemelos.',
   avoid:'Si los tobillos se van hacia fuera, sube menos y reparte el peso en el dedo gordo.',
   errs:['Rebotar abajo.','Subir solo a medias.','Inclinarse hacia delante.'],
@@ -687,7 +689,7 @@ const EX={
   video:'elevación de talones de pie técnica'}
 };
 Object.assign(EX,{
- plancha:{name:'Plancha con manos en el banco',where:'Manos en el banco, cuerpo recto',sets:2,reps:[20,30],unit:'s',load:null,anim:'inclineplank',tempo:'Respira con normalidad mientras aguantas.',
+ plancha:{name:'Plancha',where:'En el banco o en el suelo, según la versión',sets:2,reps:[20,30],unit:'s',load:null,anim:'inclineplank',tempo:'Respira con normalidad mientras aguantas.',
   how:['Apoya las manos en el banco, a la anchura de los hombros, y lleva los pies atrás.','Cuerpo recto de la cabeza a los talones. Aprieta el abdomen y los glúteos.','Aguanta el tiempo marcado sin que la cadera suba ni se hunda.','Apoya las rodillas para descansar.'],
   p:['abdomen'],s:['oblicuos','hombros'],feel:'En el abdomen, como cuando lo aprietas para toser.',
   avoid:'Si lo notas en la zona lumbar, la cadera se está hundiendo. Súbela un poco o acorta el tiempo.',
@@ -713,24 +715,24 @@ Object.assign(EX,{
   avoid:'Si los codos se separan del cuerpo o los hombros se van hacia delante, baja el peso.',
   errs:['Separar los codos.','Echarse encima de la barra.','Subir de golpe.'],
   video:'extensión de tríceps en polea alta técnica'},
- escalon:{name:'Subida al escalón',where:'Escalón estable de unos 20 cm, junto a la barra de la pared',sets:3,reps:[8,10],side:'pierna',load:'hand',start:{papa:0,mama:0},first:{papa:4,mama:2},step:1,anim:'stepuplow',tempo:'Sube en 1 o 2 segundos, baja en 3.',
+ escalon:{name:'Subida al escalón',where:'Escalón estable de unos 20 cm, junto a la pared',sets:3,reps:[8,10],side:'pierna',load:'hand',start:{papa:0,mama:0},first:{papa:4,mama:2},step:1,anim:'stepuplow',tempo:'Sube en 1 o 2 segundos, baja en 3.',
   how:['Pon un pie entero encima del escalón.','Sube empujando con la pierna de arriba, sin impulsarte con la de abajo.','Ponte de pie del todo sobre el escalón.','Baja despacio con la misma pierna hasta tocar el suelo. Haz todas las repeticiones y cambia.'],
   p:['cuadriceps','gluteos'],s:['gemelos'],feel:'En el muslo y el glúteo de la pierna que está en el escalón.',
   avoid:'Si la rodilla se va hacia dentro, usa un escalón más bajo y agárrate.',
   errs:['Impulsarse con la pierna de abajo.','Dejarse caer al bajar.','Meter la rodilla hacia dentro.'],
-  tip:{papa:'Agárrate a la barra de la pared las primeras semanas. Trabaja el equilibrio y la cadera sin tener que bajar mucho.'},
+  tip:{papa:'Apoya una mano en la pared las primeras semanas. Trabaja el equilibrio y la cadera sin tener que bajar mucho.'},
   video:'subida al cajón step up técnica principiantes'},
- remo1:{name:'Remo con mancuerna a una mano',where:'Una mano apoyada en el banco',sets:3,reps:[10,12],side:'lado',load:'hand',start:{papa:8,mama:5},step:1,anim:'sarow',tempo:'Sube en 2 segundos, baja en 3.',
+ remo1:{name:'Remo con mancuerna a una mano',where:'Una mano apoyada en el banco',sets:3,reps:[10,12],side:'lado',load:'hand',start:{papa:7,mama:4},step:1,anim:'sarow',tempo:'Sube en 2 segundos, baja en 3.',
   how:['Apoya una mano en el banco, con la espalda recta y casi paralela al suelo.','Con la otra mano, deja colgar la mancuerna con el brazo estirado.','Sube el codo hacia la cadera, pegado al cuerpo.','Baja despacio. Termina las repeticiones y cambia de lado.'],
   p:['dorsales','espaldaAlta'],s:['biceps'],feel:'En el lateral de la espalda del brazo que tira.',
   avoid:'Si el tronco gira para subir la mancuerna, pesa demasiado.',
   errs:['Girar el tronco.','Encoger el hombro.','Redondear la espalda.'],
   video:'remo con mancuerna a una mano en banco técnica'},
- talones1:{name:'Elevación de talones a una pierna',where:'De pie, agarrado a la barra de la pared',sets:2,reps:[8,12],side:'pierna',load:null,anim:'slcalf',tempo:'Sube en 1 segundo, aguanta 1, baja en 3.',
-  how:['De pie sobre una pierna, con una mano en la barra de la pared.','Sube sobre la punta todo lo que puedas.','Aguanta un segundo arriba.','Baja despacio hasta apoyar el talón. Termina y cambia de pierna.'],
+ talones1:{name:'Elevación de talones a una pierna',where:'De pie, con una mano en la pared',sets:2,reps:[8,12],side:'pierna',load:null,anim:'slcalf',tempo:'Sube en 1 segundo, aguanta 1, baja en 3.',
+  how:['De pie sobre una pierna, con una mano en la pared.','Sube sobre la punta todo lo que puedas.','Aguanta un segundo arriba.','Baja despacio hasta apoyar el talón. Termina y cambia de pierna.'],
   p:['gemelos'],s:[],feel:'En el gemelo de la pierna de apoyo.',
   avoid:'Si el tobillo se tuerce hacia fuera, vuelve a hacerlas con las dos piernas.',
-  errs:['Rebotar abajo.','Subir solo a medias.','Soltar la barra antes de tiempo.'],
+  errs:['Rebotar abajo.','Subir solo a medias.','Soltar el apoyo antes de tiempo.'],
   harder:'Cuando 12 por pierna sean fáciles, baja en 5 segundos.',
   video:'elevación de talones a una pierna técnica'}
 });
@@ -782,13 +784,67 @@ const REST=60, SWAP=30;
 
 /* ---- estiramientos del final: unos 5 minutos ---- */
 const STRETCH=[
- {id:'isquios',name:'Isquiotibiales, sentado',both:true,anim:'st_isquios',p:['isquios'],s:['gemelos'],how:'Siéntate en el borde del banco con una pierna estirada y el talón en el suelo. Con la espalda recta, inclina el tronco hacia delante desde la cadera hasta notar tensión detrás del muslo.',tip:{papa:'El más importante para ti. No rebotes ni redondees la espalda para llegar más lejos.'}},
- {id:'cadera',name:'Flexor de la cadera',both:true,anim:'st_cadera',p:['cuadriceps'],s:[],how:'Una rodilla en el suelo sobre un cojín y el otro pie delante. Aprieta el glúteo de la pierna de atrás y lleva la cadera hacia delante sin arquear la espalda. Se nota delante de la cadera de la pierna de atrás.',tip:{papa:'Si la rodilla molesta, hazlo de pie con un pie adelantado, agarrado a la barra de la pared.'}},
- {id:'gluteo',name:'Glúteo, rodilla al pecho',both:true,anim:'st_gluteo',p:['gluteos'],s:['lumbares'],how:'Tumbado boca arriba, abraza una rodilla y llévala hacia el pecho. La otra pierna se queda estirada en el suelo.'},
- {id:'gemelos',name:'Gemelos contra la pared',both:true,anim:'st_gemelos',p:['gemelos'],s:[],how:'Manos en la pared, una pierna atrás con la rodilla estirada y el talón pegado al suelo. Lleva la cadera hacia la pared.'},
+ {id:'isquios',name:'Isquiotibiales',both:true,anim:'st_isquios',p:['isquios'],s:['gemelos'],how:'Siéntate en el borde del banco con una pierna estirada y el talón en el suelo. Con la espalda recta, inclina el tronco hacia delante desde la cadera hasta notar tensión detrás del muslo.',tip:{papa:'El más importante para ti. No rebotes ni redondees la espalda para llegar más lejos.'}},
+ {id:'cadera',name:'Flexor de la cadera',both:true,anim:'st_cadera',p:['cuadriceps'],s:[],how:'Una rodilla en el suelo sobre un cojín y el otro pie delante. Aprieta el glúteo de la pierna de atrás y lleva la cadera hacia delante sin arquear la espalda. Se nota delante de la cadera de la pierna de atrás.',tip:{papa:'Si la rodilla molesta, hazlo de pie con un pie adelantado y una mano en la pared.'}},
+ {id:'gluteo',name:'Glúteo',both:true,anim:'st_gluteo',p:['gluteos'],s:['lumbares'],how:'Tumbado boca arriba, abraza una rodilla y llévala hacia el pecho. La otra pierna se queda estirada en el suelo.'},
+ {id:'gemelos',name:'Gemelos',both:true,anim:'st_gemelos',p:['gemelos'],s:[],how:'Manos en la pared, una pierna atrás con la rodilla estirada y el talón pegado al suelo. Lleva la cadera hacia la pared.'},
  {id:'pecho',name:'Pecho y hombros',both:false,anim:'st_pecho',p:['pecho'],s:['hombros'],how:'De pie, entrelaza las manos detrás de la espalda, junta los omóplatos y separa las manos del cuerpo. Mirada al frente.'},
- {id:'espalda',name:'Espalda, agarrado a la barra',both:false,anim:'st_espalda',p:['dorsales'],s:['hombros','isquios'],how:'Agárrate a la barra de la pared, da unos pasos atrás y deja caer el pecho hacia el suelo con los brazos estirados y la cadera atrás.'}
+ {id:'espalda',name:'Espalda',both:false,anim:'st_espalda',p:['dorsales'],s:['hombros','isquios'],how:'Apoya las manos en algo fijo a la altura de la cadera, como la máquina o el respaldo del banco, da unos pasos atrás y deja caer el pecho hacia el suelo con los brazos estirados y la cadera atrás.'}
 ];
+
+/* ---- versiones: de más fácil a más difícil, para los ejercicios sin peso y los estiramientos ----
+   def = the version a person starts on · anim = a different figure for that version (otherwise the exercise's own figure is shown) */
+const LV={
+ flexiones:{def:1,list:[
+  {n:'Apoyo alto',t:'Manos en un apoyo firme a la altura de la cintura, como una encimera. Cuanto más alto el apoyo, más fácil.'},
+  {n:'En el banco',t:'Manos en el banco. Es la versión de la figura.'},
+  {n:'De rodillas',t:'En el suelo, con las rodillas apoyadas y el cuerpo recto de la cabeza a las rodillas.',anim:'pushup'},
+  {n:'Completa',t:'En el suelo, apoyado en las manos y en las puntas de los pies.',anim:'pushup'}]},
+ birddog:{def:1,list:[
+  {n:'Solo la pierna',t:'Las dos manos se quedan en el suelo. Estira solo una pierna hacia atrás y aguanta.'},
+  {n:'Brazo y pierna',t:'Brazo de un lado y pierna del otro a la vez. Es la versión de la figura.'},
+  {n:'Codo a rodilla',t:'Después de estirar, junta el codo y la rodilla bajo el cuerpo sin apoyarlos y vuelve a estirar. Aguanta 5 segundos estirado.'}]},
+ plancha:{def:0,list:[
+  {n:'Manos en el banco',t:'Brazos estirados y manos en el banco. Es la versión de la figura.'},
+  {n:'Antebrazos en el banco',t:'Apoya los antebrazos en el banco en lugar de las manos.'},
+  {n:'En el suelo',t:'Manos o antebrazos en el suelo y puntas de los pies, con el cuerpo recto.',anim:'plank'}]},
+ deadbug:{def:1,list:[
+  {n:'Solo las piernas',t:'Los brazos se quedan apuntando al techo. Baja y estira una pierna cada vez.'},
+  {n:'Brazo y pierna',t:'Brazo de un lado y pierna del otro a la vez. Es la versión de la figura.'},
+  {n:'Piernas largas',t:'Igual, pero estirando la pierna del todo y bajándola hasta casi rozar el suelo.'}]},
+ talones:{def:0,list:[
+  {n:'Dos piernas',t:'Con las dos piernas y una mano en la pared. Es la versión de la figura.'},
+  {n:'Bajada lenta',t:'Con las dos piernas, bajando en 5 segundos en cada repetición.'},
+  {n:'Una pierna',t:'Sobre una sola pierna, con una mano en la pared. Las repeticiones son por pierna.',anim:'slcalf'}]},
+ talones1:{def:0,list:[
+  {n:'Con apoyo',t:'Una mano en la pared. Es la versión de la figura.'},
+  {n:'Bajada lenta',t:'Bajando en 5 segundos en cada repetición.'},
+  {n:'Sin apoyo',t:'Sin tocar la pared, pero cerca de ella por si pierdes el equilibrio.'}]},
+ pallof:{def:0,list:[
+  {n:'Cerca',t:'A un paso del anclaje, con la goma poco tensa.'},
+  {n:'Más lejos',t:'Medio paso más lejos del anclaje: la goma tira más.'},
+  {n:'Pausa larga',t:'Lejos del anclaje y aguantando 5 segundos con los brazos estirados.'}]},
+ 'st-isquios':{def:0,list:[
+  {n:'Sentado',anim:'st_isquios'},
+  {n:'Tumbado',t:'Tumbado boca arriba, pasa una toalla o la goma por la planta de un pie y sube esa pierna estirada hasta notar tensión detrás del muslo. La otra pierna, doblada con el pie en el suelo. Es la más cómoda para la espalda.'},
+  {n:'De pie',t:'De pie, apoya un talón en el banco con la pierna estirada. Con la espalda recta, inclina el tronco hacia delante desde la cadera. Es la más intensa.'}]},
+ 'st-cadera':{def:1,list:[
+  {n:'De pie',t:'De pie, da un paso largo hacia delante y apoya una mano en la pared. Dobla la rodilla de delante, deja la de atrás casi estirada y lleva la cadera hacia delante apretando el glúteo de atrás.'},
+  {n:'Rodilla en el suelo',anim:'st_cadera'},
+  {n:'Con el brazo arriba',t:'Con la rodilla en el suelo, levanta el brazo del lado de la pierna de atrás e inclínate un poco hacia el lado contrario. Estira también el costado.'}]},
+ 'st-gluteo':{def:0,list:[
+  {n:'Rodilla al pecho',anim:'st_gluteo'},
+  {n:'Figura de cuatro',t:'Tumbado boca arriba, cruza un tobillo sobre la rodilla contraria. Coge con las manos el muslo de la pierna de abajo y acércalo al pecho. Se nota en el glúteo de la pierna cruzada.'}]},
+ 'st-gemelos':{def:0,list:[
+  {n:'Rodilla estirada',anim:'st_gemelos'},
+  {n:'Rodilla doblada',t:'La misma postura, pero dobla un poco la rodilla de atrás sin levantar el talón. Estira la parte baja del gemelo, cerca del tendón de Aquiles.'}]},
+ 'st-pecho':{def:0,list:[
+  {n:'Manos detrás',anim:'st_pecho'},
+  {n:'En una puerta',t:'Apoya el antebrazo en el marco de una puerta, con el codo a la altura del hombro, y da un paso adelante girando el cuerpo hacia el lado contrario. Después cambia de brazo.'}]},
+ 'st-espalda':{def:0,list:[
+  {n:'Manos en un apoyo',anim:'st_espalda'},
+  {n:'En el suelo',t:'De rodillas en la esterilla, siéntate sobre los talones y camina con las manos hacia delante hasta acercar la frente al suelo. Deja caer el pecho.'}]}
+};
 
 /* ============ Estado (se guarda solo en este dispositivo) ============ */
 const KEY='gimnasioCasa.v1';
@@ -798,6 +854,7 @@ if(!PEOPLE[ST.who]) ST.who='papa';
 Object.keys(PEOPLE).forEach(k=>{
   const p=ST.pos[k]; if(!p||!(p.m>=0&&p.m<MONTHS.length)) ST.pos[k]={m:0,n:Math.min(PER_MONTH-1,(ST.hist[k]||[]).length),y:1};
   const c=ST.cur[k]; if(c&&(!c.blocks||!c.rng)) ST.cur[k]=null;   /* an open session saved by an older version of the page */
+  const lv=(ST.lvl=ST.lvl||{})[k]; if(!lv||typeof lv!=='object') ST.lvl[k]={};   /* the version each person has chosen for each exercise and stretch */
   /* sync[k].at = when this person's place in the plan (or list of deleted sessions) last changed on any device */
   const y=(ST.sync=ST.sync||{})[k]; if(!y||typeof y!=='object'||!Array.isArray(y.del)) ST.sync[k]={at:(ST.hist[k]||[]).length||ST.pos[k].m||ST.pos[k].n?Date.now():0,del:[]};
 });
@@ -822,7 +879,9 @@ function cleanSession(d,id){
   const sets={}; Object.keys(d.sets).forEach(k=>{const e=EX[k], a=d.sets[k]; if(e&&Array.isArray(a)&&a.length&&a.length<=8&&a.every(x=>okSet(e,x))) sets[k]=a.map(x=>({w:+x.w,r:+x.r}))});
   if(!Object.keys(sets).length) return null;
   const o={id:String(id),day:d.day,at:+d.at,end:+d.end,light:Array.isArray(d.light)?d.light.filter(x=>EX[x]):[],stretch:!!d.stretch,sets};
-  if(d.m>=0&&d.m<MONTHS.length) o.m=+d.m; if(SCH[d.sch]) o.sch=d.sch; return o;
+  if(d.m>=0&&d.m<MONTHS.length) o.m=+d.m; if(SCH[d.sch]) o.sch=d.sch;
+  if(d.lv&&typeof d.lv==='object'){o.lv={}; Object.keys(d.lv).forEach(k=>{ if(LV[k]) o.lv[k]=lvFix(k,+d.lv[k]) })}
+  return o;
 }
 let syncing=false, lastSync=0, syncState='wait';
 function setSync(v){syncState=v; const el=$('sync-line'); if(el) el.textContent=syncText()}
@@ -836,7 +895,8 @@ async function sync(force){
       const y=ST.sync[who], n0=y.del.length;
       if(rs&&typeof rs==='object'){
         if(Array.isArray(rs.del)) y.del=Array.from(new Set(y.del.concat(rs.del.map(String)))).slice(-600);
-        const p=rs.pos; if(+rs.at>y.at&&p&&p.m>=0&&p.m<MONTHS.length&&p.n>=0&&p.n<PER_MONTH){ST.pos[who]={m:+p.m,n:+p.n,y:+p.y>0?+p.y:1};y.at=+rs.at;changed=true}
+        const p=rs.pos; if(+rs.at>y.at&&p&&p.m>=0&&p.m<MONTHS.length&&p.n>=0&&p.n<PER_MONTH){ST.pos[who]={m:+p.m,n:+p.n,y:+p.y>0?+p.y:1};y.at=+rs.at;changed=true;
+          if(rs.lvl&&typeof rs.lvl==='object'){const o={}; Object.keys(rs.lvl).forEach(k=>{ if(LV[k]) o[k]=lvFix(k,+rs.lvl[k]) }); ST.lvl[who]=o}}
       }
       const gone=new Set(y.del), have=new Set(ST.hist[who].map(x=>x.id)), h0=ST.hist[who].length;
       Object.keys(remote).forEach(id=>{ if(have.has(id)||gone.has(id)) return; const c=cleanSession(remote[id],id); if(c){ST.hist[who].push(c);changed=true} });
@@ -844,7 +904,7 @@ async function sync(force){
       if(y.del.length!==n0||ST.hist[who].length<h0) changed=true;
       const up=ST.hist[who].filter(x=>!remote[x.id]).map(x=>({path:'s/'+x.id,data:x}));
       const rdel=rs&&Array.isArray(rs.del)?rs.del.length:0;
-      if(y.at>((rs&&+rs.at)||0)||(y.at&&y.del.length>rdel)){ if(!(y.at>((rs&&+rs.at)||0))) y.at=Date.now(); up.push({path:'state',data:{at:y.at,pos:ST.pos[who],del:y.del}}) }
+      if(y.at>((rs&&+rs.at)||0)||(y.at&&y.del.length>rdel)){ if(!(y.at>((rs&&+rs.at)||0))) y.at=Date.now(); up.push({path:'state',data:{at:y.at,pos:ST.pos[who],del:y.del,lvl:ST.lvl[who]}}) }
       for(let i=0;i<up.length;i+=40){const r=await rpc('casa_put',{p_who:who,p_docs:up.slice(i,i+40)}); if(!r||!r.ok) throw new Error('put')}
     }catch(e){ok=false}
   }
@@ -857,6 +917,10 @@ const hist=()=>ST.hist[ST.who]||[];
 const pos=()=>ST.pos[ST.who];
 const month=()=>MONTHS[pos().m];
 const week=()=>Math.min(4,Math.floor(pos().n/2)+1);
+const lvFix=(key,v)=>LV[key]?(v>=0&&v<LV[key].list.length?Math.floor(v):LV[key].def):0;
+const lvOf=(key,who)=>lvFix(key,(ST.lvl[who||ST.who]||{})[key]);
+const lvIn=(sess,id)=>lvFix(id,(sess.lv||{})[id]);
+const lvSeg=key=>{const L=LV[key], now=lvOf(key); return `<div class="seg wrap" role="group" aria-label="Versión">${L.list.map((x,i)=>`<button data-act="level" data-id="${key}" data-v="${i}" aria-pressed="${i===now}">${esc(x.n)}</button>`).join('')}</div>`};
 const loadTxt=(e,w)=>e.load==='band'?'Goma elástica':e.load===null?'Peso corporal':(!(+w>0)?'Sin peso':num(w)+' kg'+(e.load==='hand'?' por mano':''));
 const repsTxt=(e,r)=>r[0]+'–'+r[1]+(e.unit==='s'?' s':'')+(e.side?' por '+e.side:'');
 const unitW=e=>e.unit==='s'?' segundos':' repeticiones';
@@ -866,7 +930,8 @@ const unitW=e=>e.unit==='s'?' segundos':' repeticiones';
    otherwise the same weight and one more repetition. In the fast month the weight is one step under the usual one and stays there. */
 function plan(id,sch){
   const e=EX[id], r=repsFor(id,sch), h=hist(), fast=lightIn(id,sch); let last=null;
-  for(let i=h.length-1;i>=0&&!last;i--){const s=h[i].sets&&h[i].sets[id]; if(s&&s.length&&!(h[i].light||[]).includes(id)) last=s}
+  /* a different version of a body-weight exercise starts again from the low number */
+  for(let i=h.length-1;i>=0&&!last;i--){const s=h[i].sets&&h[i].sets[id]; if(s&&s.length&&!(h[i].light||[]).includes(id)&&(!LV[id]||lvIn(h[i],id)===lvOf(id))) last=s}
   if(!last){const w=e.start?e.start[ST.who]:null; return {w:fast&&w>0?Math.max(e.min||0,w-e.step):w,r:fast?r[1]:r[0],first:true,fast}}
   const w=Math.max.apply(null,last.map(x=>+x.w||0)), low=Math.min.apply(null,last.map(x=>+x.r||0));
   if(fast) return {w:w>0?Math.max(e.min||0,w-e.step):w,r:r[1],fast:true,lastW:w};
@@ -884,7 +949,7 @@ function advice(id,pl,r){
   if(pl.atMax) return 'Ya usas todo el peso que hay ('+L(pl.w)+'). Para que siga costando, baja en 5 segundos en cada repetición'+(id==='prensa'?', o haz la prensa con una sola pierna y la mitad de peso.':'.');
   if(pl.up) return 'La última vez lo hiciste con '+L(pl.lastW)+'. Hoy sube a '+L(pl.w)+' y haz '+r[0]+unitW(e)+'.';
   if(pl.down) return 'Este mes tocan más repeticiones: baja de '+L(pl.lastW)+' a '+L(pl.w)+' y haz '+r[0]+unitW(e)+'.';
-  if(pl.top) return e.harder||'Ya llegas al máximo. Hazlo más despacio.';
+  if(pl.top){const L=LV[id], nx=L&&L.list[lvOf(id)+1]; return nx?'Ya llegas al máximo en esta versión. La próxima vez prueba la siguiente: «'+nx.n+'».':(e.harder&&!L?e.harder:'Ya llegas al máximo. Hazlo más despacio.')}
   return 'Mismo peso que la última vez. Intenta llegar a '+pl.r+unitW(e)+' en cada serie.';
 }
 const warmW=(e,w)=>{ if(!weighted(e)||!(+w>0)) return 0; const v=Math.max(e.min||0,Math.floor(w/2/e.step)*e.step); return v>0&&v<+w?v:0 };
@@ -929,12 +994,13 @@ const figBlock=(anim,label)=>anim&&ANIMS[anim]?`<div class="fig" data-anim="${es
 const feelBlock=(p,s,txt)=>`<div class="feel">${mapa(p,s)}<div class="stack tight"><p>${esc(txt)}</p>
      <p class="small"><span class="key" style="background:var(--hot)"></span>Trabaja sobre todo${s.length?'<br><span class="key" style="background:var(--warm)"></span>También ayuda':''}</p></div></div>`;
 function demoBlock(id,fast){
-  const e=EX[id], q=encodeURIComponent(e.video||e.name+' técnica');
-  let h='<div class="demo">'+figBlock(e.anim,e.name);
+  const e=EX[id], lvl=LV[id]&&LV[id].list[lvOf(id)], q=encodeURIComponent((e.video||e.name+' técnica')+(lvl&&lvOf(id)!==LV[id].def?' '+lvl.n:''));
+  let h='<div class="demo">'+figBlock((lvl&&lvl.anim)||e.anim,e.name);
+  if(lvl) h+=`<p class="small note"><b>Tu versión: ${esc(lvl.n.toLowerCase())}.</b> ${esc(lvl.t)} Los pasos de abajo valen para todas las versiones; lo que cambia es el apoyo o el recorrido.</p>`;
   h+=`<div class="stack tight"><h3>Cómo se hace</h3><ol>${e.how.map(x=>`<li>${esc(x)}</li>`).join('')}</ol><p class="small muted">Ritmo: ${esc(fast?'Este mes, sube rápido (1 segundo) y baja lento (3 segundos).':e.tempo)} Suelta el aire al hacer la fuerza.</p></div>`;
   h+=`<div class="stack tight"><h3>Dónde debes notarlo</h3>${feelBlock(e.p,e.s,e.feel)}<p class="small">${esc(e.avoid)}</p></div>`;
   h+=`<div class="stack tight"><h3>Errores típicos</h3><ul>${e.errs.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`;
-  if(e.harder) h+=`<p class="small"><b>Para avanzar:</b> ${esc(e.harder)}</p>`;
+  if(e.harder&&!lvl) h+=`<p class="small"><b>Para avanzar:</b> ${esc(e.harder)}</p>`;
   h+=`<p class="small"><a href="https://www.youtube.com/results?search_query=${q}" target="_blank" rel="noopener">Buscar un vídeo real de este ejercicio en YouTube</a></p></div>`;
   return h;
 }
@@ -969,6 +1035,7 @@ function exCard(c,id){
    <div class="row"><span class="target">${sets.length} × ${esc(repsTxt(e,r))}</span><span class="grow"></span><span class="pill">${esc(loadTxt(e,sets[0].w))}</span></div>
    <p class="small">${esc(advice(id,pl,r))}</p>`;
   if(tip) h+=`<p class="small note me"><b>Para ${PEOPLE[c.who]}:</b> ${esc(tip)}</p>`;
+  if(LV[id]) h+=`<div class="stack tight"><span class="small muted">Elige tu versión, de más fácil a más difícil</span>${lvSeg(id)}<p class="small">${esc(LV[id].list[lvOf(id)].t)}</p></div>`;
   h+=`<button data-act="demo" data-id="${id}" aria-expanded="${open}">${open?'Ocultar la explicación':'Ver cómo se hace y dónde notarlo'}</button>`;
   if(open) h+=demoBlock(id,fast);
   if(ww>0) h+=`<label class="check small"><input type="checkbox" id="warm-${id}" data-warm="${id}" ${c.warm[id]?'checked':''}><span><b>Serie de prueba:</b> 8 repeticiones con ${num(ww)} kg${e.load==='hand'?' por mano':''}, sin cansarte. No cuenta.</span></label>`;
@@ -983,11 +1050,11 @@ function exCard(c,id){
 }
 function stretchCard(c){
   let h=`<div class="block"><div class="block-h"><h2>Estiramientos · 5 minutos</h2><p class="small muted">Con el cuerpo caliente. Mantén cada uno 30 segundos, con tensión suave: sin dolor y sin rebotes. Respira despacio.</p></div><section class="card stack">`;
-  STRETCH.forEach((x,i)=>{const open=ui.demo==='st-'+x.id, tip=x.tip&&x.tip[c.who];
-    h+=`<div class="stack tight" id="ex-st-${x.id}"${i?' style="border-top:1px solid var(--line);padding-top:12px"':''}><div class="row"><div class="grow"><b>${esc(x.name)}</b><br><span class="small muted">30 segundos${x.both?' por lado':''}</span></div><button class="chip" data-act="stretch" data-id="${x.id}">Reloj 30 s</button></div>
-     <p class="small">${esc(x.how)}</p>${tip?`<p class="small note me"><b>Para ${PEOPLE[c.who]}:</b> ${esc(tip)}</p>`:''}
-     <button class="linkbtn small" style="align-self:flex-start" data-act="demo" data-id="st-${x.id}" aria-expanded="${open}">${open?'Ocultar la figura':'Ver la postura y dónde se nota'}</button>
-     ${open?`<div class="demo">${figBlock(x.anim,x.name)}${feelBlock(x.p,x.s,'Tensión suave en la zona marcada.')}</div>`:''}</div>`});
+  STRETCH.forEach((x,i)=>{const key='st-'+x.id, open=ui.demo===key, tip=x.tip&&x.tip[c.who], L=LV[key], v=L&&L.list[lvOf(key)], anim=v?v.anim:x.anim;
+    h+=`<div class="stack tight" id="ex-${key}"${i?' style="border-top:1px solid var(--line);padding-top:12px"':''}><div class="row"><div class="grow"><b>${esc(x.name)}</b><br><span class="small muted">30 segundos${x.both?' por lado':''}</span></div><button class="chip" data-act="stretch" data-id="${x.id}">Reloj 30 s</button></div>
+     ${L?lvSeg(key):''}<p class="small">${esc(v&&v.t?v.t:x.how)}</p>${tip?`<p class="small note me"><b>Para ${PEOPLE[c.who]}:</b> ${esc(tip)}</p>`:''}
+     <button class="linkbtn small" style="align-self:flex-start" data-act="demo" data-id="${key}" aria-expanded="${open}">${open?'Ocultar el dibujo':(anim?'Ver la postura y dónde se nota':'Ver dónde se nota')}</button>
+     ${open?`<div class="demo">${figBlock(anim,x.name)}${feelBlock(x.p,x.s,'Tensión suave en la zona marcada.')}</div>`:''}</div>`});
   return h+`<label class="check"><input type="checkbox" id="stretch-ok" data-stretch="1" ${c.stretch?'checked':''}><span>Estiramientos hechos</span></label></section></div>`;
 }
 function viewSesion(){
@@ -1048,7 +1115,7 @@ function viewGuia(){
    <p>En el móvil y, además, en una copia en internet. Así no se pierde al cambiar de móvil y cada uno puede ver en el suyo lo que ha hecho el otro.</p>
    <p class="small muted">La copia no lleva contraseña. Solo contiene fechas, pesos y repeticiones a nombre de «${PEOPLE.papa}» y «${PEOPLE.mama}». Una sesión a medias se queda en el móvil donde se empezó hasta que se termina.</p></section>
   <section class="card stack"><h2>Los pesos para empezar</h2>
-   <p class="small">Son un punto de partida prudente, no una medida. Ajustadlos el primer día con la regla de las 2 o 3 repeticiones de sobra.</p>
+   <p class="small">Son un punto de partida prudente, no una medida. Ajustadlos el primer día con la regla de las 2 o 3 repeticiones de sobra. En mancuernas tenéis el par de 4 kg, el par de 7 kg y las ajustables con discos: usad lo que más se acerque.</p>
    <div class="tablewrap"><table><tr><th>Ejercicio</th><th>${PEOPLE.papa}</th><th>${PEOPLE.mama}</th></tr>
    ${Object.keys(EX).filter(id=>EX[id].start).map(id=>{const e=EX[id];return `<tr><td>${esc(e.name)}</td><td>${esc(loadTxt(e,e.start.papa))}</td><td>${esc(loadTxt(e,e.start.mama))}</td></tr>`}).join('')}</table></div></section>
   <section class="card stack"><h2>Por qué está hecha así</h2>
@@ -1110,16 +1177,20 @@ const ACT={
   tab(d){ui.view=d.v;ui.confirm=null;ui.demo=null;render();window.scrollTo(0,0)},
   who(d){ if(!PEOPLE[d.v]) return; ST.who=d.v;save();ui.confirm=null;ui.openHist=null;ui.demo=null;rest=null;render()},
   start(d){
-    if(!DAYMETA[d.v]) return; const p=pos(), m=month(), wk=week(), def=QEX[m.q][d.v], sets={}, pl={}, rng={}, light=[];
-    def.blocks.forEach(b=>b.ex.forEach(id=>{const q=plan(id,m.sch); pl[id]=q; rng[id]=repsFor(id,m.sch); if(lightIn(id,m.sch)) light.push(id);
+    if(!DAYMETA[d.v]) return; const p=pos(), m=month(), wk=week(), def=QEX[m.q][d.v], sets={}, pl={}, rng={}, light=[], lv={};
+    def.blocks.forEach(b=>b.ex.forEach(id=>{const q=plan(id,m.sch); pl[id]=q; rng[id]=repsFor(id,m.sch); if(lightIn(id,m.sch)) light.push(id); if(LV[id]) lv[id]=lvOf(id);
       sets[id]=Array.from({length:setsFor(id,m.sch,wk)},()=>({w:q.w==null?'':q.w,r:q.r,done:false}))}));
-    ST.cur[ST.who]={id:'s'+Date.now().toString(36),who:ST.who,day:d.v,at:Date.now(),m:p.m,sch:m.sch,week:wk,sub:def.sub,blocks:def.blocks,cardio:false,stretch:false,warm:{},sets,plan:pl,rng,light};
+    ST.cur[ST.who]={id:'s'+Date.now().toString(36),who:ST.who,day:d.v,at:Date.now(),m:p.m,sch:m.sch,week:wk,sub:def.sub,blocks:def.blocks,cardio:false,stretch:false,warm:{},sets,plan:pl,rng,light,lv};
     save();ui.view='sesion';ui.demo=null;ui.confirm=null;keepAwake();render();window.scrollTo(0,0)
   },
   resume(){ if(cur()){ui.view='sesion';keepAwake();render();window.scrollTo(0,0)} },
   demo(d){ui.demo=ui.demo===d.id?null:d.id;render();const el=$('ex-'+d.id); if(el&&ui.demo) el.scrollIntoView({block:'start',behavior:reduceMotion?'auto':'smooth'})},
   view(d){const def=ANIMS[G.key]; if(def) G.yawOff=+d.v-(def.cam==null?30:def.cam)},
   pause(){G.paused=!G.paused;const b=$('pause-btn'); if(b) b.textContent=G.paused?'Reproducir':'Pausa'},
+  level(d){ if(!LV[d.id]) return; const v=lvFix(d.id,+d.v); if(v===lvOf(d.id)) return; ST.lvl[ST.who][d.id]=v; ST.sync[ST.who].at=Date.now();
+    /* in an open session the sets not done yet restart at the low number for the new version */
+    const c=cur(); if(c&&c.sets[d.id]){(c.lv=c.lv||{})[d.id]=v; const q=plan(d.id,c.sch); c.plan[d.id]=q; c.sets[d.id].forEach(s=>{ if(!s.done) s.r=q.r })}
+    save(); render(); sync(true)},
   cardio(){armAudio();keepAwake();startRest(300,'Calentando','Calentamiento hecho')},
   stretch(d){const x=STRETCH.find(y=>y.id===d.id); if(!x) return; armAudio();keepAwake();startRest(30,'Estirando',x.both?'Cambia de lado, o pasa al siguiente':'Siguiente estiramiento'); rest.name=x.name; tick()},
   done(d){
@@ -1139,7 +1210,7 @@ const ACT={
     const c=cur(); if(!c) return; const sets={};
     Object.keys(c.sets).forEach(id=>{const dn=c.sets[id].filter(s=>s.done).map(s=>({w:+s.w||0,r:+s.r||0})); if(dn.length) sets[id]=dn});
     if(!Object.keys(sets).length){toast('Marca al menos una serie como hecha, o descarta la sesión');return}
-    ST.hist[c.who].push({id:c.id,day:c.day,at:c.at,end:Date.now(),m:c.m,sch:c.sch,light:c.light||[],stretch:!!c.stretch,sets}); ST.cur[c.who]=null;
+    ST.hist[c.who].push({id:c.id,day:c.day,at:c.at,end:Date.now(),m:c.m,sch:c.sch,light:c.light||[],lv:c.lv||{},stretch:!!c.stretch,sets}); ST.cur[c.who]=null;
     /* the plan moves on by sessions done; a session started in an earlier month does not count twice */
     const p=ST.pos[c.who]; let msg='Sesión guardada. Buen trabajo.';
     if(p.m===c.m){ST.sync[c.who].at=Date.now(); p.n++; if(p.n>=PER_MONTH){p.n=0; if(p.m>=MONTHS.length-1){p.m=LOOP_TO;p.y=(p.y||1)+1} else p.m++; msg='Mes terminado. El próximo día empieza el mes '+(p.m+1)+': '+MONTHS[p.m].name.toLowerCase()+'.'}}

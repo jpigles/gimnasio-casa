@@ -65,6 +65,24 @@ a{color:var(--primary);font-weight:700}
 .seg.wrap{flex-wrap:wrap}
 .seg.wrap button{flex:1 1 40%;font-size:.95rem}
 .seg button[aria-pressed="true"]{background:var(--surface);color:var(--fg);box-shadow:0 1px 2px rgba(0,0,0,.18)}
+.seg.four button{padding:6px 2px;font-size:.95rem}
+/* forms of the Progreso section */
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.field>span{font-size:.88rem;font-weight:700;color:var(--muted)}
+.field input,.field select{width:100%;min-width:0;min-height:50px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:6px 10px;font-size:1.15rem;font-variant-numeric:tabular-nums}
+.field input::placeholder{color:var(--muted);opacity:.7}
+.filebtn{display:flex;align-items:center;justify-content:center;text-align:center;cursor:pointer;position:relative;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:10px 16px;min-height:48px;font-weight:700}
+.filebtn.btn-primary{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
+.filebtn:focus-within{outline:3px solid var(--primary);outline-offset:2px}
+.filebtn[aria-disabled="true"],button:disabled{opacity:.55;cursor:default}
+.vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.shots{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.shots.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.shots.three .filebtn{padding:8px 4px;font-size:.95rem}
+.shot{margin:0;aspect-ratio:3/4;max-width:100%;background:var(--sunk);border-radius:12px;overflow:hidden;position:relative;display:flex;align-items:center;justify-content:center;text-align:center}
+.shot img{width:100%;height:100%;object-fit:cover;display:block}
+.shot figcaption{position:absolute;left:0;right:0;bottom:0;padding:4px 6px;font-size:.8rem;font-weight:700;background:var(--surface);color:var(--fg);opacity:.92}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px}
 .card.next{border-color:var(--primary);border-width:2px}
 .note{border-left:4px solid var(--primary);padding:2px 0 2px 12px}
@@ -143,7 +161,7 @@ td,th{text-align:left;padding:7px 4px;border-top:1px solid var(--line);font-size
     <button id="tab-entrenar" data-act="tab" data-v="entrenar">Entrenar</button>
     <button id="tab-plan" data-act="tab" data-v="plan">Plan</button>
     <button id="tab-guia" data-act="tab" data-v="guia">Guía</button>
-    <button id="tab-historial" data-act="tab" data-v="historial">Historial</button>
+    <button id="tab-historial" data-act="tab" data-v="historial">Progreso</button>
   </nav>
 </div></div>
 <div id="toast" class="toast" hidden></div>
@@ -374,6 +392,12 @@ const ANIMS={
  stepuplow:{cam:35,cx:.15,cy:1,dist:5.2,eq:[{k:'box',x:[.12,.56],z:[-.3,.3],h:.2}],seq:[[1,900,400],[0,1700,300]],f:[
   P(O({pel:[.06,.92,0],t:8,fR:[.3,.28,.1],fL:[-.06,.08,-.1]},both([0,8,10,0]))),
   P(O({pel:[.3,1.125,0],fR:[.3,.28,.1],fL:[.36,.28,-.1]},both([0,8,10,0])))]},
+ benchdb:{cam:25,cx:-.15,cy:.65,dist:4.6,hd:[0,0,0],ep:[.25,-.7,1],eq:[{k:'bench',x:[-.85,.1],z:[-.15,.15],h:.45},{k:'db',h:'RL',ax:'z'}],seq:[[1,1500,250],[0,1000,300]],f:[
+  P({pel:[0,.58,0],t:-90,fR:[.4,.08,.22],fL:[.4,.08,-.22],hR:[-.5,1.09,.21],hL:[-.5,1.09,-.21]}),
+  P({pel:[0,.58,0],t:-90,fR:[.4,.08,.22],fL:[.4,.08,-.22],hR:[-.47,.68,.42],hL:[-.47,.68,-.42]})]},
+ benchbar:{cam:25,cx:-.15,cy:.65,dist:4.8,hd:[0,0,0],ep:[.3,-.7,.8],eq:[{k:'bench',x:[-.85,.1],z:[-.15,.15],h:.45},{k:'post',x:-.78,z:.46,h:1.05},{k:'post',x:-.78,z:-.46,h:1.05},{k:'barbell',len:1.5,r:.13}],seq:[[1,1500,250],[0,1000,300]],f:[
+  P({pel:[0,.58,0],t:-90,fR:[.4,.08,.22],fL:[.4,.08,-.22],hR:[-.48,1.09,.3],hL:[-.48,1.09,-.3]}),
+  P({pel:[0,.58,0],t:-90,fR:[.4,.08,.22],fL:[.4,.08,-.22],hR:[-.43,.7,.3],hL:[-.43,.7,-.3]})]},
  /* ---- static stretches (one pose each) ---- */
  st_isquios:{cam:30,cx:.25,cy:.7,dist:4.6,eq:[{k:'bench',x:[-.3,.12],z:[-.3,.3],h:.45}],f:[
   P({pel:[0,.56,0],t:38,fR:[.69,.08,.1],tpR:.3,fL:[.36,.08,-.14],hR:[.45,.48,.1],hL:[.3,.56,-.12]})]},
@@ -384,7 +408,23 @@ const ANIMS={
  st_espalda:{cam:25,eq:[{k:'fixbar',x:.5,y:.95,len:1}],f:[
   P({pel:[-.56,.9,0],t:84,fR:[-.56,.08,.11],fL:[-.56,.08,-.11],hR:[.47,.95,.16],hL:[.47,.95,-.16]})]},
  st_gemelos:{cam:-30,cx:.15,eq:[{k:'wall',x:.72,z:[-.5,.5],h:1.7}],f:[
-  P({pel:[0,.84,0],t:14,fL:[.3,.08,-.1],fR:[-.36,.08,.1],hR:[.63,1.22,.16],hL:[.63,1.22,-.16]})]}
+  P({pel:[0,.84,0],t:14,fL:[.3,.08,-.1],fR:[-.36,.08,.1],hR:[.63,1.22,.16],hL:[.63,1.22,-.16]})]},
+ /* ---- other versions of the same stretches ---- */
+ st_isquios2:{cam:20,cx:.15,cy:.5,dist:4.5,kp:[-1,1,0],hd:[0,0,0],eq:[{k:'band',a:'haR',b:'toeR'},{k:'band',a:'haL',b:'toeR'}],f:[
+  P({pel:[0,.13,0],t:-90,fR:[.2,.93,.09],fL:[.45,.08,-.1],tpL:.3,hR:[-.15,.5,.13],hL:[-.15,.5,.05]})]},
+ st_isquios3:{cam:30,cx:.3,eq:[{k:'bench',x:[.5,.95],z:[-.3,.3],h:.45}],f:[
+  P({pel:[-.05,.9,0],t:35,fL:[0,.08,-.1],fR:[.71,.53,.1],hR:[.3,.8,.14],hL:[.28,.82,.04]})]},
+ st_cadera0:{cam:35,eq:[{k:'wall',x:[-.7,.8],z:-.5,h:1.8}],f:[
+  P({pel:[.05,.76,0],t:-2,fL:[.45,.08,-.1],fR:[-.42,.1,.1],tpR:.3,hL:[.1,1.15,-.46],aR:HIPS})]},
+ st_cadera2:{cam:30,f:[P({pel:[.1,.5,0],t:-3,fL:[.5,.08,-.11],fR:[-.45,.05,.11],tpR:3,aR:[180,-16,180,-28],aL:HIPS})]},
+ st_gluteo2:{cam:20,cx:.1,cy:.45,dist:4.4,kpL:[-1,1,0],kpR:[-.3,1,1.2],hd:[0,0,0],f:[
+  P({pel:[0,.13,0],t:-90,fL:[.25,.55,-.1],fR:[-.04,.44,-.07],tpL:.3,tpR:.3,hR:[-.14,.4,-.04],hL:[-.14,.4,-.16]})]},
+ st_gemelos2:{cam:-30,cx:.15,eq:[{k:'wall',x:.72,z:[-.5,.5],h:1.7}],f:[
+  P({pel:[0,.76,0],t:14,fL:[.3,.08,-.1],fR:[-.36,.08,.1],hR:[.63,1.15,.16],hL:[.63,1.15,-.16]})]},
+ st_pecho2:{cam:60,eq:[{k:'post',x:0,z:.48,h:2}],f:[
+  P({pel:[.04,.9,0],tw:-14,fL:[.24,.08,-.1],fR:[-.18,.1,.1],tpR:.3,aR:[0,88,180,0],aL:HANG})]},
+ st_espalda2:{cam:25,cx:.05,cy:.4,dist:4.4,hd:[0,.1,0],f:[
+  P({pel:[-.42,.26,0],t:100,fR:[-.46,.05,.09],fL:[-.46,.05,-.09],tpR:3,tpL:3,hR:[.58,.05,.15],hL:[.58,.05,-.15]})]}
 };
 ANIMS.inclineplank=O({},ANIMS.inclinepush,{f:[ANIMS.inclinepush.f[0]],seq:undefined});
 ANIMS.bridgebar=O({},ANIMS.glutebridge,{eq:[{k:'barbell',len:1.1,r:.11}]});
@@ -409,7 +449,8 @@ function solve(q,def){
   const ko=def.ko==null?.15:def.ko, toe=(def.toe==null?8:def.toe)*R, ep=def.ep||[-1,-.4,.5], kp=def.kp;
   [['R',1],['L',-1]].forEach(sg=>{const s=sg[0],g=sg[1];
     const hip=add(pel,mul(rH,g*D.HIPW)), sh=add(chest,mul(rS,g*D.SHW));
-    const lg=ik(hip,q['f'+s],D.THIGH,D.SHIN,kp?[kp[0],kp[1],g*kp[2]]:[1,.15,g*ko]), kn=lg[0], an=lg[1], shin=norm(sub(an,kn)), tp=q['tp'+s];
+    const kq=def['kp'+s];   /* kpR / kpL: a knee direction for one leg only, when the two legs do different things */
+    const lg=ik(hip,q['f'+s],D.THIGH,D.SHIN,kq||(kp?[kp[0],kp[1],g*kp[2]]:[1,.15,g*ko])), kn=lg[0], an=lg[1], shin=norm(sub(an,kn)), tp=q['tp'+s];
     const perp=norm(add(norm(cross(rH,shin)),mul(shin,tp*1.2))), flat=[Math.cos(toe),0,g*Math.sin(toe)];
     const w=sstep(.35,.7,-shin[1])*(1-Math.min(1,tp*4)), fd=norm(add(mul(perp,1-w),mul(flat,w))), dn=norm(cross(fd,rH));
     J['hip'+s]=hip;J['sh'+s]=sh;J['kn'+s]=kn;J['an'+s]=an;
@@ -557,7 +598,7 @@ document.addEventListener('pointermove',e=>{if(G.drag) G.yawOff=G.drag.y0-(e.cli
 /* ============ Gimnasio en Casa: rutina, estado y pantallas ============
    The 3D figure code above this point is copied at build time from the team app (index.html in the project root).
    Everything from here down belongs to this page only. Text shown to the reader is Spanish (Spain). */
-const APP_VERSION='2026.11.30.1318';
+const APP_VERSION='2026.11.30.1445';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=v=>(+v).toLocaleString('es-ES',{maximumFractionDigits:2});
@@ -619,12 +660,12 @@ const EX={
   avoid:'Si solo lo notas en los brazos, piensa en bajar los codos, no en tirar con las manos.',
   errs:['Balancear el cuerpo para ayudarse.','Bajar la barra por detrás de la nuca.','Encoger los hombros hacia las orejas.'],
   video:'jalón al pecho polea alta técnica correcta'},
- pecho:{name:'Press de pecho en máquina',where:'Multigym · brazos de press',sets:3,reps:[10,12],load:'kg',start:{papa:30,mama:18},step:6,anim:'chestpress',tempo:'Empuja en 2 segundos, vuelve en 3.',
-  how:['Ajusta el asiento para que los agarres queden a la altura de la mitad del pecho.','Espalda y cabeza apoyadas, pies en el suelo, hombros hacia atrás y hacia abajo.','Empuja hacia delante hasta casi estirar los codos.','Vuelve despacio hasta que las manos queden a la altura del pecho.'],
+ pecho:{name:'Press de pecho en el banco',where:'Tumbado en el banco plano. Con mancuernas o con barra, según la versión',sets:3,reps:[10,12],load:'hand',start:{papa:10,mama:6},step:1,anim:'benchdb',tempo:'Baja en 3 segundos, sube en 2.',
+  how:['Túmbate en el banco con la cabeza, la espalda y los glúteos apoyados y los pies planos en el suelo.','Junta los omóplatos y saca un poco el pecho. Empieza con el peso arriba, encima del pecho, con los brazos casi estirados.','Baja despacio hasta que las manos queden a los lados del pecho, con los codos a unos 45 grados del cuerpo.','Empuja hacia arriba hasta casi estirar los codos, sin despegar los glúteos del banco.'],
   p:['pecho'],s:['hombros','triceps'],feel:'En el pecho. Los hombros por delante y los tríceps ayudan.',
-  avoid:'Si molesta el hombro por delante, no lleves las manos tan atrás y baja un poco los codos.',
-  errs:['Despegar los hombros del respaldo al empujar.','Subir los codos por encima de los hombros.','Dejar caer el peso de golpe.'],
-  video:'press de pecho en máquina sentado técnica correcta'},
+  avoid:'Si molesta el hombro por delante, no bajes tanto y acerca un poco los codos al cuerpo.',
+  errs:['Abrir los codos en cruz, a la altura de los hombros.','Rebotar el peso en el pecho.','Levantar los glúteos del banco para empujar.'],
+  video:'press de banca con mancuernas técnica principiantes'},
  puente:{name:'Puente de glúteo',where:'Suelo o esterilla · barra acolchada sobre la cadera',sets:3,reps:[10,12],load:'kg',start:{papa:20,mama:10},step:5,anim:'bridgebar',tempo:'Sube en 1 segundo, aguanta 1 arriba, baja en 2.',
   how:['Túmbate boca arriba, rodillas dobladas y pies apoyados cerca de los glúteos, a la anchura de la cadera.','Si usas peso, coloca la barra con la funda acolchada sobre el pliegue de la cadera y sujétala con las manos.','Aprieta los glúteos y sube la cadera hasta que hombros, cadera y rodillas formen una línea.','Aguanta un segundo arriba y baja despacio.'],
   p:['gluteos'],s:['isquios'],feel:'En los glúteos, sobre todo arriba del todo.',
@@ -803,7 +844,10 @@ const LV={
   {n:'En el banco',t:'Manos en el banco. Es la versión de la figura.'},
   {n:'De rodillas',t:'En el suelo, con las rodillas apoyadas y el cuerpo recto de la cabeza a las rodillas.',anim:'pushup'},
   {n:'Completa',t:'En el suelo, apoyado en las manos y en las puntas de los pies.',anim:'pushup'}]},
- sentadilla:{def:0,list:[
+ pecho:{def:0,mat:true,list:[
+  {n:'Con mancuernas',t:'Una mancuerna en cada mano. Siéntate en el borde del banco con ellas sobre los muslos y túmbate llevándolas al pecho. Al acabar, bájalas al pecho y siéntate; no las dejes caer a los lados. Es la versión de la figura.'},
+  {n:'Con barra',t:'La barra en los soportes, a la altura de los ojos cuando estás tumbado. Agarre algo más ancho que los hombros; baja la barra a la mitad del pecho. Coloca los topes de seguridad un poco por encima del pecho o hazlo con alguien al lado: es el único ejercicio en el que el peso queda encima de ti.',anim:'benchbar',over:{load:'kg',start:{papa:25,mama:15},step:2.5,min:10,max:60}}]},
+ sentadilla:{def:0,mat:true,list:[
   {n:'Con peso al pecho',t:'Sujeta una mancuerna en vertical, o un disco de 10 kg por las asas, pegado al pecho. Es la versión de la figura.'},
   {n:'Con barra',t:'La barra sobre la parte alta de la espalda, con la almohadilla puesta. Sácala de los soportes, da un paso atrás y siéntate al banco. Coloca los topes de seguridad un poco por debajo de donde queda la barra cuando estás sentado.',anim:'boxsquatbar',over:{start:{papa:20,mama:10},step:2.5,min:10,max:60}}]},
  birddog:{def:1,list:[
@@ -832,32 +876,51 @@ const LV={
   {n:'Pausa larga',t:'Lejos del anclaje y aguantando 5 segundos con los brazos estirados.'}]},
  'st-isquios':{def:0,list:[
   {n:'Sentado',anim:'st_isquios'},
-  {n:'Tumbado',t:'Tumbado boca arriba, pasa una toalla o la goma por la planta de un pie y sube esa pierna estirada hasta notar tensión detrás del muslo. La otra pierna, doblada con el pie en el suelo. Es la más cómoda para la espalda.'},
-  {n:'De pie',t:'De pie, apoya un talón en el banco con la pierna estirada. Con la espalda recta, inclina el tronco hacia delante desde la cadera. Es la más intensa.'}]},
+  {n:'Tumbado',t:'Tumbado boca arriba, pasa una toalla o la goma por la planta de un pie y sube esa pierna estirada hasta notar tensión detrás del muslo. La otra pierna, doblada con el pie en el suelo. Es la más cómoda para la espalda.',anim:'st_isquios2'},
+  {n:'De pie',t:'De pie, apoya un talón en el banco con la pierna estirada. Con la espalda recta, inclina el tronco hacia delante desde la cadera. Es la más intensa.',anim:'st_isquios3'}]},
  'st-cadera':{def:1,list:[
-  {n:'De pie',t:'De pie, da un paso largo hacia delante y apoya una mano en la pared. Dobla la rodilla de delante, deja la de atrás casi estirada y lleva la cadera hacia delante apretando el glúteo de atrás.'},
+  {n:'De pie',t:'De pie, da un paso largo hacia delante y apoya una mano en la pared. Dobla la rodilla de delante, deja la de atrás casi estirada y lleva la cadera hacia delante apretando el glúteo de atrás.',anim:'st_cadera0'},
   {n:'Rodilla en el suelo',anim:'st_cadera'},
-  {n:'Con el brazo arriba',t:'Con la rodilla en el suelo, levanta el brazo del lado de la pierna de atrás e inclínate un poco hacia el lado contrario. Estira también el costado.'}]},
+  {n:'Con el brazo arriba',t:'Con la rodilla en el suelo, levanta el brazo del lado de la pierna de atrás e inclínate un poco hacia el lado contrario. Estira también el costado.',anim:'st_cadera2'}]},
  'st-gluteo':{def:0,list:[
   {n:'Rodilla al pecho',anim:'st_gluteo'},
-  {n:'Figura de cuatro',t:'Tumbado boca arriba, cruza un tobillo sobre la rodilla contraria. Coge con las manos el muslo de la pierna de abajo y acércalo al pecho. Se nota en el glúteo de la pierna cruzada.'}]},
+  {n:'Figura de cuatro',t:'Tumbado boca arriba, cruza un tobillo sobre la rodilla contraria. Coge con las manos el muslo de la pierna de abajo y acércalo al pecho. Se nota en el glúteo de la pierna cruzada.',anim:'st_gluteo2'}]},
  'st-gemelos':{def:0,list:[
   {n:'Rodilla estirada',anim:'st_gemelos'},
-  {n:'Rodilla doblada',t:'La misma postura, pero dobla un poco la rodilla de atrás sin levantar el talón. Estira la parte baja del gemelo, cerca del tendón de Aquiles.'}]},
+  {n:'Rodilla doblada',t:'La misma postura, pero dobla un poco la rodilla de atrás sin levantar el talón. Estira la parte baja del gemelo, cerca del tendón de Aquiles.',anim:'st_gemelos2'}]},
  'st-pecho':{def:0,list:[
   {n:'Manos detrás',anim:'st_pecho'},
-  {n:'En una puerta',t:'Apoya el antebrazo en el marco de una puerta, con el codo a la altura del hombro, y da un paso adelante girando el cuerpo hacia el lado contrario. Después cambia de brazo.'}]},
+  {n:'En una puerta',t:'Apoya el antebrazo en el marco de una puerta, con el codo a la altura del hombro, y da un paso adelante girando el cuerpo hacia el lado contrario. Después cambia de brazo.',anim:'st_pecho2'}]},
  'st-espalda':{def:0,list:[
   {n:'Manos en un apoyo',anim:'st_espalda'},
-  {n:'En el suelo',t:'De rodillas en la esterilla, siéntate sobre los talones y camina con las manos hacia delante hasta acercar la frente al suelo. Deja caer el pecho.'}]}
+  {n:'En el suelo',t:'De rodillas en la esterilla, siéntate sobre los talones y camina con las manos hacia delante hasta acercar la frente al suelo. Deja caer el pecho.',anim:'st_espalda2'}]}
 };
+
+/* ============ Progreso: lo que se mide una vez al mes ============
+   med = contorno con cinta métrica, en cm · bas = datos del informe de la báscula. lo/hi = límites razonables: lo que quede fuera no se guarda. */
+const MED=[
+ {k:'cintura',n:'Cintura',u:'cm',lo:40,hi:220,how:'A la altura del ombligo, después de soltar el aire y sin meter barriga.'},
+ {k:'cadera',n:'Cadera',u:'cm',lo:40,hi:220,how:'Por la parte más ancha de los glúteos, con los pies juntos.'},
+ {k:'pecho',n:'Pecho',u:'cm',lo:40,hi:220,how:'Por la parte más ancha del pecho, con los brazos bajados y después de soltar el aire.'},
+ {k:'brazo',n:'Brazo',u:'cm',lo:12,hi:80,how:'El derecho, relajado y colgando, a media altura entre el hombro y el codo.'},
+ {k:'muslo',n:'Muslo',u:'cm',lo:25,hi:120,how:'El derecho, de pie y con el peso repartido, a media altura entre la ingle y la rodilla.'}
+];
+const BAS=[
+ {k:'peso',n:'Peso',u:'kg',lo:30,hi:250,main:true},{k:'grasa',n:'Grasa corporal',u:'%',lo:3,hi:70,main:true},{k:'musculo',n:'Masa muscular',u:'kg',lo:10,hi:120,main:true},{k:'visceral',n:'Grasa visceral',u:'',lo:1,hi:40,main:true},
+ {k:'masaGrasa',n:'Masa grasa',u:'kg',lo:1,hi:150},{k:'esqueletico',n:'Músculo esquelético',u:'kg',lo:5,hi:80},{k:'agua',n:'Agua',u:'kg',lo:10,hi:120},{k:'proteina',n:'Masa proteica',u:'kg',lo:2,hi:40},{k:'osea',n:'Masa ósea',u:'kg',lo:.5,hi:10},
+ {k:'imc',n:'IMC',u:'',lo:10,hi:70},{k:'subcutanea',n:'Grasa subcutánea',u:'%',lo:1,hi:70},{k:'libreGrasa',n:'Peso sin grasa',u:'kg',lo:15,hi:150},{k:'basal',n:'Metabolismo basal',u:'kcal',lo:500,hi:5000},
+ {k:'smi',n:'SMI',u:'kg/m²',lo:2,hi:20},{k:'whr',n:'Cintura/cadera',u:'',lo:.4,hi:1.6},{k:'edad',n:'Edad corporal',u:'años',lo:10,hi:110},{k:'puntos',n:'Puntuación',u:'de 100',lo:1,hi:100}
+];
+const PF={med:MED,bas:BAS};
+const POSES=[['frente','De frente'],['lado','De lado'],['espalda','De espaldas']];
 
 /* ============ Estado (se guarda solo en este dispositivo) ============ */
 const KEY='gimnasioCasa.v1';
-let ST={who:'papa',hist:{papa:[],mama:[]},cur:{papa:null,mama:null},pos:{papa:null,mama:null}};
-try{const raw=localStorage.getItem(KEY); if(raw){const o=JSON.parse(raw); if(o&&typeof o==='object'){ST=Object.assign(ST,o); ST.hist=Object.assign({papa:[],mama:[]},o.hist||{}); ST.cur=Object.assign({papa:null,mama:null},o.cur||{}); ST.pos=Object.assign({papa:null,mama:null},o.pos||{})}}}catch(e){}
+let ST={who:'papa',hist:{papa:[],mama:[]},cur:{papa:null,mama:null},pos:{papa:null,mama:null},prog:{papa:[],mama:[]}};
+try{const raw=localStorage.getItem(KEY); if(raw){const o=JSON.parse(raw); if(o&&typeof o==='object'){ST=Object.assign(ST,o); ST.hist=Object.assign({papa:[],mama:[]},o.hist||{}); ST.cur=Object.assign({papa:null,mama:null},o.cur||{}); ST.pos=Object.assign({papa:null,mama:null},o.pos||{}); ST.prog=Object.assign({papa:[],mama:[]},o.prog||{})}}}catch(e){}
 if(!PEOPLE[ST.who]) ST.who='papa';
 Object.keys(PEOPLE).forEach(k=>{
+  if(!Array.isArray(ST.prog[k])) ST.prog[k]=[];   /* measurements and scale reports: {id, k:'med'|'bas', at, v:{...}} */
   const p=ST.pos[k]; if(!p||!(p.m>=0&&p.m<MONTHS.length)) ST.pos[k]={m:0,n:Math.min(PER_MONTH-1,(ST.hist[k]||[]).length),y:1};
   const c=ST.cur[k]; if(c&&(!c.blocks||!c.rng)) ST.cur[k]=null;   /* an open session saved by an older version of the page */
   const lv=(ST.lvl=ST.lvl||{})[k]; if(!lv||typeof lv!=='object') ST.lvl[k]={};   /* the version each person has chosen for each exercise and stretch */
@@ -879,10 +942,18 @@ async function rpc(fn,args){
   finally{clearTimeout(t)}
 }
 /* nothing that comes from the database is trusted as it is: unknown exercises and impossible weights are dropped */
-const okSet=(e,x)=>!!x&&typeof x==='object'&&isFinite(+x.w)&&+x.w>=0&&+x.w<=(e.max||(e.load==='hand'?40:80))&&isFinite(+x.r)&&+x.r>=0&&+x.r<=300;
+/* the heaviest weight that makes sense for an exercise, across its versions (dumbbells or bar) */
+const wMax=id=>{const e=EX[id], L=LV[id], cap=o=>o.max||(o.load==='hand'?40:80); let m=cap(e); if(L) L.list.forEach(v=>{ if(v.over) m=Math.max(m,cap(Object.assign({},e,v.over))) }); return m};
+const okSet=(id,x)=>!!x&&typeof x==='object'&&isFinite(+x.w)&&+x.w>=0&&+x.w<=wMax(id)&&isFinite(+x.r)&&+x.r>=0&&+x.r<=300;
+/* a measurement or a scale report: only known fields, only numbers inside their limits */
+function cleanProg(d,id){
+  if(!d||typeof d!=='object'||!PF[d.k]||!(+d.at>0)||+d.at>Date.now()+2*864e5||!d.v||typeof d.v!=='object') return null;
+  const v={}; PF[d.k].forEach(f=>{const raw=d.v[f.k], x=+raw; if(raw!=null&&raw!==''&&isFinite(x)&&x>=f.lo&&x<=f.hi) v[f.k]=x});
+  return Object.keys(v).length?{id:String(id),k:d.k,at:+d.at,v}:null;
+}
 function cleanSession(d,id){
   if(!d||typeof d!=='object'||!DAYMETA[d.day]||!(+d.at>0)||!(+d.end>0)||!d.sets||typeof d.sets!=='object') return null;
-  const sets={}; Object.keys(d.sets).forEach(k=>{const e=EX[k], a=d.sets[k]; if(e&&Array.isArray(a)&&a.length&&a.length<=8&&a.every(x=>okSet(e,x))) sets[k]=a.map(x=>({w:+x.w,r:+x.r}))});
+  const sets={}; Object.keys(d.sets).forEach(k=>{const e=EX[k], a=d.sets[k]; if(e&&Array.isArray(a)&&a.length&&a.length<=8&&a.every(x=>okSet(k,x))) sets[k]=a.map(x=>({w:+x.w,r:+x.r}))});
   if(!Object.keys(sets).length) return null;
   const o={id:String(id),day:d.day,at:+d.at,end:+d.end,light:Array.isArray(d.light)?d.light.filter(x=>EX[x]):[],stretch:!!d.stretch,sets};
   if(d.m>=0&&d.m<MONTHS.length) o.m=+d.m; if(SCH[d.sch]) o.sch=d.sch;
@@ -898,7 +969,8 @@ async function sync(force){
   for(const who of Object.keys(PEOPLE)){
     try{
       const o=await rpc('casa_pull',{p_who:who}); if(!o||!o.ok) throw new Error('pull');
-      const remote={}; let rs=null; (o.docs||[]).forEach(x=>{ if(x.path==='state') rs=x.data; else if(/^s\//.test(x.path)) remote[x.path.slice(2)]=x.data });
+      /* sessions and progress entries share the "s/<id>" kind of document; a progress entry is the one that carries k ('med' or 'bas') */
+      const remote={}, rprog={}; let rs=null; (o.docs||[]).forEach(x=>{ if(x.path==='state') rs=x.data; else if(/^s\//.test(x.path)){ if(x.data&&x.data.k) rprog[x.path.slice(2)]=x.data; else remote[x.path.slice(2)]=x.data } });
       const y=ST.sync[who], n0=y.del.length;
       if(rs&&typeof rs==='object'){
         if(Array.isArray(rs.del)) y.del=Array.from(new Set(y.del.concat(rs.del.map(String)))).slice(-600);
@@ -908,17 +980,22 @@ async function sync(force){
       const gone=new Set(y.del), have=new Set(ST.hist[who].map(x=>x.id)), h0=ST.hist[who].length;
       Object.keys(remote).forEach(id=>{ if(have.has(id)||gone.has(id)) return; const c=cleanSession(remote[id],id); if(c){ST.hist[who].push(c);changed=true} });
       ST.hist[who]=ST.hist[who].filter(x=>!gone.has(x.id)).sort((a,b)=>a.end-b.end);
-      if(y.del.length!==n0||ST.hist[who].length<h0) changed=true;
-      const up=ST.hist[who].filter(x=>!remote[x.id]).map(x=>({path:'s/'+x.id,data:x}));
+      const haveP=new Set(ST.prog[who].map(x=>x.id)), p0=ST.prog[who].length;
+      Object.keys(rprog).forEach(id=>{ if(haveP.has(id)||gone.has(id)) return; const c=cleanProg(rprog[id],id); if(c){ST.prog[who].push(c);changed=true} });
+      ST.prog[who]=ST.prog[who].filter(x=>!gone.has(x.id)).sort((a,b)=>a.at-b.at);
+      if(y.del.length!==n0||ST.hist[who].length<h0||ST.prog[who].length<p0) changed=true;
+      const up=ST.hist[who].filter(x=>!remote[x.id]).concat(ST.prog[who].filter(x=>!rprog[x.id])).map(x=>({path:'s/'+x.id,data:x}));
       const rdel=rs&&Array.isArray(rs.del)?rs.del.length:0;
       if(y.at>((rs&&+rs.at)||0)||(y.at&&y.del.length>rdel)){ if(!(y.at>((rs&&+rs.at)||0))) y.at=Date.now(); up.push({path:'state',data:{at:y.at,pos:ST.pos[who],del:y.del,lvl:ST.lvl[who]}}) }
       for(let i=0;i<up.length;i+=40){const r=await rpc('casa_put',{p_who:who,p_docs:up.slice(i,i+40)}); if(!r||!r.ok) throw new Error('put')}
     }catch(e){ok=false}
   }
-  syncing=false; if(changed){save(); if(ui.view!=='sesion') render()} setSync(ok?'ok':'off');
+  syncing=false; if(changed){save(); if(ui.view!=='sesion'&&!typing()) render()} setSync(ok?'ok':'off');
 }
 addEventListener('online',()=>sync(true));
-let ui={view:'entrenar',demo:null,confirm:null,confirmAt:0,openHist:null};
+/* prog = the part of Progreso on screen · draft = what is being typed in its forms (kept here so a redraw does not lose it) */
+let ui={view:'entrenar',demo:null,confirm:null,confirmAt:0,openHist:null,prog:'sesiones',draft:{med:{},bas:null,foto:{}},ocr:null,busy:false,cmpA:null,cmpB:null};
+const typing=()=>{const a=document.activeElement; return !!a&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)&&$('app').contains(a)};
 const cur=()=>ST.cur[ST.who];
 const hist=()=>ST.hist[ST.who]||[];
 const pos=()=>ST.pos[ST.who];
@@ -937,6 +1014,7 @@ const unitW=e=>e.unit==='s'?' segundos':' repeticiones';
    otherwise the same weight and one more repetition. In the fast month the weight is one step under the usual one and stays there. */
 /* the exercise as the chosen version changes it (the barbell squat has its own starting weight and steps) */
 const exOf=id=>{const L=LV[id], v=L&&L.list[lvOf(id)]; return v&&v.over?Object.assign({},EX[id],v.over):EX[id]};
+const exIn=(sess,id)=>{const L=LV[id], v=L&&L.list[lvIn(sess,id)]; return v&&v.over?Object.assign({},EX[id],v.over):EX[id]};   /* the same, for a saved session */
 function plan(id,sch){
   const e=exOf(id), r=repsFor(id,sch), h=hist(), fast=lightIn(id,sch), wt=weighted(e); let last=null, ef=null;
   /* a different version of an exercise starts again from its own starting point */
@@ -1012,7 +1090,7 @@ const feelBlock=(p,s,txt)=>`<div class="feel">${mapa(p,s)}<div class="stack tigh
 function demoBlock(id,fast){
   const e=EX[id], lvl=LV[id]&&LV[id].list[lvOf(id)], q=encodeURIComponent((e.video||e.name+' técnica')+(lvl&&lvOf(id)!==LV[id].def?' '+lvl.n:''));
   let h='<div class="demo">'+figBlock((lvl&&lvl.anim)||e.anim,e.name);
-  if(lvl) h+=`<p class="small note"><b>Tu versión: ${esc(lvl.n.toLowerCase())}.</b> ${esc(lvl.t)} Los pasos de abajo valen para todas las versiones; lo que cambia es el apoyo o el recorrido.</p>`;
+  if(lvl) h+=`<p class="small note"><b>Tu versión: ${esc(lvl.n.toLowerCase())}.</b> ${esc(lvl.t)} Los pasos de abajo valen para todas las versiones; lo que cambia es ${LV[id].mat?'con qué se hace':'el apoyo o el recorrido'}.</p>`;
   h+=`<div class="stack tight"><h3>Cómo se hace</h3><ol>${e.how.map(x=>`<li>${esc(x)}</li>`).join('')}</ol><p class="small muted">Ritmo: ${esc(fast?'Este mes, sube rápido (1 segundo) y baja lento (3 segundos).':e.tempo)} Suelta el aire al hacer la fuerza.</p></div>`;
   h+=`<div class="stack tight"><h3>Dónde debes notarlo</h3>${feelBlock(e.p,e.s,e.feel)}<p class="small">${esc(e.avoid)}</p></div>`;
   h+=`<div class="stack tight"><h3>Errores típicos</h3><ul>${e.errs.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`;
@@ -1040,7 +1118,7 @@ function viewEntrenar(){
   const h=hist(), last=h[h.length-1], c=cur(), rec=c?c.day:(last&&last.day==='A'?'B':'A'), other=rec==='A'?'B':'A';
   let s=`<header class="stack tight"><div class="eyebrow">Fuerza en casa · 2 días por semana</div><h1>Gimnasio en Casa</h1></header>
    <section class="stack tight"><p class="muted">¿Quién entrena?</p><div class="seg" role="group" aria-label="Quién entrena">${Object.keys(PEOPLE).map(k=>`<button data-act="who" data-v="${k}" aria-pressed="${ST.who===k}">${PEOPLE[k]}</button>`).join('')}</div></section>`;
-  s+=monthCard()+dayCard(rec,true)+dayCard(other,false);
+  s+=monthCard()+dayCard(rec,true)+dayCard(other,false)+controlNote();
   s+=`<p class="small muted">Deja al menos dos días entre una sesión y la siguiente, por ejemplo lunes y jueves. Lo que apuntas se guarda por separado para ${PEOPLE.papa} y ${PEOPLE.mama}. <b id="sync-line">${syncText()}</b></p>`;
   if(!saveOk) s+=`<p class="small" style="color:var(--danger)">Este navegador no deja guardar datos, así que no se recordará lo que apuntes.</p>`;
   return s;
@@ -1051,7 +1129,7 @@ function exCard(c,id){
    <div class="row"><span class="target">${sets.length} × ${esc(repsTxt(e,r))}</span><span class="grow"></span><span class="pill">${esc(loadTxt(e,sets[0].w))}</span></div>
    <p class="small">${esc(advice(id,pl,r))}</p>`;
   if(tip) h+=`<p class="small note me"><b>Para ${PEOPLE[c.who]}:</b> ${esc(tip)}</p>`;
-  if(LV[id]) h+=`<div class="stack tight"><span class="small muted">Elige tu versión, de más fácil a más difícil</span>${lvSeg(id)}<p class="small">${esc(LV[id].list[lvOf(id)].t)}</p></div>`;
+  if(LV[id]) h+=`<div class="stack tight"><span class="small muted">${LV[id].mat?'Elige con qué lo haces':'Elige tu versión, de más fácil a más difícil'}</span>${lvSeg(id)}<p class="small">${esc(LV[id].list[lvOf(id)].t)}</p></div>`;
   h+=`<button data-act="demo" data-id="${id}" aria-expanded="${open}">${open?'Ocultar la explicación':'Ver cómo se hace y dónde notarlo'}</button>`;
   if(open) h+=demoBlock(id,fast);
   if(ww>0) h+=`<label class="check small"><input type="checkbox" id="warm-${id}" data-warm="${id}" ${c.warm[id]?'checked':''}><span><b>Serie de prueba:</b> 8 repeticiones con ${num(ww)} kg${e.load==='hand'?' por mano':''}, sin cansarte. No cuenta.</span></label>`;
@@ -1070,10 +1148,10 @@ function exCard(c,id){
 function stretchCard(c){
   let h=`<div class="block"><div class="block-h"><h2>Estiramientos · 5 minutos</h2><p class="small muted">Con el cuerpo caliente. Mantén cada uno 30 segundos, con tensión suave: sin dolor y sin rebotes. Respira despacio.</p></div><section class="card stack">`;
   STRETCH.forEach((x,i)=>{const key='st-'+x.id, open=ui.demo===key, tip=x.tip&&x.tip[c.who], L=LV[key], v=L&&L.list[lvOf(key)], anim=v?v.anim:x.anim;
-    h+=`<div class="stack tight" id="ex-${key}"${i?' style="border-top:1px solid var(--line);padding-top:12px"':''}><div class="row"><div class="grow"><b>${esc(x.name)}</b><br><span class="small muted">30 segundos${x.both?' por lado':''}</span></div><button class="chip" data-act="stretch" data-id="${x.id}">Reloj 30 s</button></div>
-     ${L?lvSeg(key):''}<p class="small">${esc(v&&v.t?v.t:x.how)}</p>${tip?`<p class="small note me"><b>Para ${PEOPLE[c.who]}:</b> ${esc(tip)}</p>`:''}
-     <button class="linkbtn small" style="align-self:flex-start" data-act="demo" data-id="${key}" aria-expanded="${open}">${open?'Ocultar el dibujo':(anim?'Ver la postura y dónde se nota':'Ver dónde se nota')}</button>
-     ${open?`<div class="demo">${figBlock(anim,x.name)}${feelBlock(x.p,x.s,'Tensión suave en la zona marcada.')}</div>`:''}</div>`});
+    h+=`<div class="ex" id="ex-${key}"${i?' style="border-top:1px solid var(--line);padding-top:14px"':''}><div class="row"><div class="grow"><h3>${esc(x.name)}</h3><span class="small muted">30 segundos${x.both?' por lado':''}</span></div><button class="chip" data-act="stretch" data-id="${x.id}">Reloj 30 s</button></div>
+     ${L?`<div class="stack tight"><span class="small muted">Elige tu versión</span>${lvSeg(key)}</div>`:''}<p class="small">${esc(v&&v.t?v.t:x.how)}</p>${tip?`<p class="small note me"><b>Para ${PEOPLE[c.who]}:</b> ${esc(tip)}</p>`:''}
+     <button data-act="demo" data-id="${key}" aria-expanded="${open}">${open?'Ocultar la explicación':'Ver cómo se hace y dónde notarlo'}</button>
+     ${open?`<div class="demo">${figBlock(anim,x.name+(v?', '+v.n.toLowerCase():''))}<div class="stack tight"><h3>Dónde debes notarlo</h3>${feelBlock(x.p,x.s,'Tensión suave en la zona marcada. Sin dolor y sin rebotes.')}</div></div>`:''}</div>`});
   return h+`<label class="check"><input type="checkbox" id="stretch-ok" data-stretch="1" ${c.stretch?'checked':''}><span>Estiramientos hechos</span></label></section></div>`;
 }
 function viewSesion(){
@@ -1132,11 +1210,14 @@ function viewGuia(){
    <li><b>5 minutos de estiramientos</b>, 30 segundos cada uno.</li></ol></section>
   <section class="card stack"><h2>Dónde se guarda lo que apuntáis</h2>
    <p>En el móvil y, además, en una copia en internet. Así no se pierde al cambiar de móvil y cada uno puede ver en el suyo lo que ha hecho el otro.</p>
-   <p class="small muted">La copia no lleva contraseña. Solo contiene fechas, pesos y repeticiones a nombre de «${PEOPLE.papa}» y «${PEOPLE.mama}». Una sesión a medias se queda en el móvil donde se empezó hasta que se termina.</p></section>
+   <p class="small muted">La copia no lleva contraseña. Solo contiene fechas, pesos y repeticiones, y las medidas y los datos de la báscula que apuntéis en Progreso, a nombre de «${PEOPLE.papa}» y «${PEOPLE.mama}». Una sesión a medias se queda en el móvil donde se empezó hasta que se termina.</p>
+   <p class="small muted"><b>Las fotos de control no se suben a internet.</b> Se quedan solo en el móvil donde se hicieron; si se cambia de móvil o se borran los datos del navegador, se pierden. La imagen del informe de la báscula tampoco sale del móvil: se lee ahí mismo y solo se guardan los números.</p></section>
   <section class="card stack"><h2>Los pesos para empezar</h2>
    <p class="small">Son un punto de partida prudente, no una medida. Ajustadlos el primer día con la regla de las 2 o 3 repeticiones de sobra. En mancuernas tenéis el par de 4 kg, el par de 7 kg y las ajustables con discos: usad lo que más se acerque. Los discos de 10 kg con asas también sirven como mancuerna.</p>
    <div class="tablewrap"><table><tr><th>Ejercicio</th><th>${PEOPLE.papa}</th><th>${PEOPLE.mama}</th></tr>
-   ${Object.keys(EX).filter(id=>EX[id].start).map(id=>{const e=EX[id];return `<tr><td>${esc(e.name)}</td><td>${esc(loadTxt(e,e.start.papa))}</td><td>${esc(loadTxt(e,e.start.mama))}</td></tr>`}).join('')}</table></div></section>
+   ${Object.keys(EX).filter(id=>EX[id].start).map(id=>{const L=LV[id], rows=[[EX[id].name+(L&&L.mat?' · '+L.list[0].n.toLowerCase():''),EX[id]]];
+      if(L) L.list.forEach(v=>{ if(v.over&&v.over.start) rows.push([EX[id].name+' · '+v.n.toLowerCase(),Object.assign({},EX[id],v.over)]) });
+      return rows.map(x=>`<tr><td>${esc(x[0])}</td><td>${esc(loadTxt(x[1],x[1].start.papa))}</td><td>${esc(loadTxt(x[1],x[1].start.mama))}</td></tr>`).join('')}).join('')}</table></div></section>
   <section class="card stack"><h2>Por qué está hecha así</h2>
    <p><b>Dos días bastan para empezar.</b> La OMS recomienda a los adultos ejercicios de fuerza de todos los grandes grupos musculares dos o más días por semana [1]. La guía de la asociación americana de fuerza para mayores va en la misma línea: dos o tres días, dos o tres series por grupo muscular, empezando con poco peso y subiendo poco a poco, sin necesidad de llegar al fallo [2].</p>
    <p><b>Pocos ejercicios, pero grandes.</b> Una revisión sobre cómo entrenar con poco tiempo aconseja ejercicios que muevan varias articulaciones a la vez: como mínimo uno de empuje de piernas, uno de tirón y uno de empuje de brazos, con al menos cuatro series por semana para cada grupo muscular [3]. Cada día de esta rutina tiene los tres.</p>
@@ -1168,23 +1249,177 @@ function viewGuia(){
    <p class="small muted">Esta rutina es una orientación general basada en esas guías. No sustituye el consejo de un médico o de un fisioterapeuta.</p></section>
   ${/^__/.test(APP_VERSION)?'':`<p class="small muted">Versión ${esc(APP_VERSION)}</p>`}`;
 }
-function viewHistorial(){
-  const h=hist().slice().reverse();
-  let s=`<header class="stack tight"><div class="eyebrow">Lo que lleváis hecho</div><h1>Historial</h1></header>
-   <div class="seg" role="group" aria-label="De quién">${Object.keys(PEOPLE).map(k=>`<button data-act="who" data-v="${k}" aria-pressed="${ST.who===k}">${PEOPLE[k]}</button>`).join('')}</div>`;
-  if(!h.length) return s+`<section class="card stack"><p><b>Todavía no hay sesiones de ${PEOPLE[ST.who]}.</b></p><p class="muted">Cuando termines una, aparecerá aquí con la fecha, los pesos y las repeticiones de cada ejercicio.</p><button class="btn-primary" data-act="tab" data-v="entrenar">Ir a entrenar</button></section>`;
+/* ============ Progreso ============
+   Four parts: the sessions done, tape measurements, scale reports and control photos.
+   Measurements and scale numbers are saved like sessions (phone + online copy). Photos stay on the phone only, in IndexedDB. */
+const ymd=ts=>{const d=new Date(ts); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const atOf=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||''); return m?new Date(+m[1],+m[2]-1,+m[3],12).getTime():NaN};
+const fmtDay=ts=>new Date(ts).toLocaleDateString('es-ES',{day:'numeric',month:'long',year:'numeric'});
+const progOf=kind=>(ST.prog[ST.who]||[]).filter(x=>x.k===kind);
+const sgn=x=>(x>0?'+':'−')+Math.abs(x).toLocaleString('es-ES',{maximumFractionDigits:1});
+const fieldIn=(kind,f,val,ph)=>`<label class="field"><span>${esc(f.n)}${f.u?' ('+esc(f.u)+')':''}</span><input type="number" inputmode="decimal" step="0.1" min="0" value="${esc(val==null?'':val)}"${ph!=null?` placeholder="${esc(num(ph))}"`:''} data-pf="${kind}.${f.k}"></label>`;
+const dateIn=(kind,val)=>`<label class="field"><span>Fecha</span><input type="date" value="${esc(val)}" max="${ymd(Date.now())}" data-pf="${kind}._d"></label>`;
+const fileBtn=(what,label,cls)=>`<label class="filebtn${cls?' '+cls:''}"${ui.busy?' aria-disabled="true"':''}><input class="vh" type="file" accept="image/*" data-file="${what}"${ui.busy?' disabled':''}>${esc(label)}</label>`;
+function controlNote(){
+  const L=ST.prog[ST.who]||[], last=L.length?L[L.length-1].at:0, days=last?Math.floor((Date.now()-last)/864e5):0;
+  if(last&&days<28) return '';
+  return `<section class="card stack tight"><h3>${last?'Toca el control del mes':'Antes de empezar: el primer control'}</h3><p class="small">${last?'Han pasado '+days+' días desde el último.':'Sirve para poder comparar dentro de unos meses.'} Medidas con la cinta, informe de la báscula y tres fotos.</p><button data-act="prog" data-v="medidas">Ir a Progreso</button></section>`;
+}
+/* first and latest value of each field, side by side */
+function cambios(kind,keys){
+  const L=progOf(kind); let rows='', a0=null, b0=null;
+  PF[kind].forEach(f=>{ if(keys&&!keys.includes(f.k)) return; const w=L.filter(x=>x.v[f.k]!=null); if(w.length<2) return; const a=w[0], b=w[w.length-1], d=b.v[f.k]-a.v[f.k]; a0=a0==null?a.at:Math.min(a0,a.at); b0=b0==null?b.at:Math.max(b0,b.at);
+    rows+=`<tr><td>${esc(f.n)}${f.u?' <span class="muted small">('+esc(f.u)+')</span>':''}</td><td>${num(a.v[f.k])}</td><td>${num(b.v[f.k])}</td><td><b>${Math.abs(d)<.05?'igual':sgn(d)}</b></td></tr>`});
+  return rows?`<section class="card stack"><h2>Cambio desde el primer control</h2><p class="small muted">Del ${esc(fmtDay(a0))} al ${esc(fmtDay(b0))}.</p><div class="tablewrap"><table><tr><th></th><th>Primero</th><th>Último</th><th>Cambio</th></tr>${rows}</table></div></section>`:'';
+}
+function progList(kind){
+  const L=progOf(kind).slice().reverse(); if(!L.length) return '';
+  let s=`<section class="stack"><h2>${kind==='med'?'Controles guardados':'Informes guardados'}</h2>`;
+  L.forEach(x=>{const open=ui.openHist===x.id, F=PF[kind].filter(f=>x.v[f.k]!=null), show=kind==='bas'&&!open?F.filter(f=>f.main):F;
+    s+=`<div class="card stack tight"><div class="row"><b class="grow">${esc(fmtDay(x.at))}</b><button class="chip" data-act="hist-open" data-id="${esc(x.id)}" aria-expanded="${open}">${open?'Cerrar':'Ver'}</button></div>
+     <p class="small">${(show.length?show:F).map(f=>esc(f.n)+' <b>'+num(x.v[f.k])+'</b>'+(f.u?' '+esc(f.u):'')).join(' · ')}</p>
+     ${open?`<button class="btn-quiet btn-danger" data-act="prog-del" data-id="${esc(x.id)}">${ui.confirm==='del-'+x.id?'Pulsa otra vez para borrarlo':'Borrar este control'}</button>`:''}</div>`});
+  return s+'</section>';
+}
+function progMedidas(){
+  const d=ui.draft.med, L=progOf('med'), last=L[L.length-1];
+  return `<section class="card stack"><h2>Nuevo control de medidas</h2>
+   <p class="small muted">Una vez al mes, con cinta métrica. Por la mañana, siempre en el mismo lado del cuerpo y con la cinta ajustada pero sin apretar.</p>
+   ${dateIn('med',d._d||ymd(Date.now()))}<div class="fields">${MED.map(f=>fieldIn('med',f,d[f.k],last?last.v[f.k]:null)).join('')}</div>
+   ${last?`<p class="small muted">En gris, lo que salió el ${esc(fmtDay(last.at))}.</p>`:''}
+   <button class="btn-primary btn-wide" data-act="prog-save" data-v="med">Guardar las medidas</button>
+   <details><summary>Dónde se mide cada una</summary><ul>${MED.map(f=>`<li><b>${esc(f.n)}:</b> ${esc(f.how)}</li>`).join('')}</ul></details></section>`+cambios('med')+progList('med');
+}
+function progBascula(){
+  const d=ui.draft.bas; let s;
+  if(!d) s=`<section class="card stack"><h2>Añadir un informe de la báscula</h2>
+    <p>En la aplicación de la báscula, guarda el informe como imagen o hazle una captura de pantalla. Después elígela aquí: la página lee los números y tú solo los revisas.</p>
+    ${fileBtn('ocr',ui.busy?'Leyendo…':'Leer una imagen del informe','btn-primary')}
+    <button class="btn-wide" data-act="bas-manual"${ui.busy?' disabled':''}>Escribir los datos a mano</button>
+    <p class="small" id="ocr-line" role="status">${esc(ui.ocr||'')}</p>
+    <p class="small muted">La imagen no sale del móvil: se lee aquí mismo. La primera vez hace falta internet para descargar el lector y tarda un poco más.</p>
+    <p class="small muted">Pésate siempre igual: por la mañana, en ayunas y después de ir al baño. Estas básculas calculan la grasa y el músculo de forma aproximada, así que cuenta la tendencia de varios meses, no un dato suelto.</p></section>`;
+  else s=`<section class="card stack"><h2>${d._n?'Revisa los datos leídos':'Datos del informe'}</h2>
+    ${d._n?`<p class="small note">Se han leído ${d._n} de ${BAS.length} datos. Compáralos con el informe antes de guardar. Los que falten puedes escribirlos o dejarlos vacíos.</p>`:'<p class="small muted">Escribe los que tengas; el resto puede quedar vacío.</p>'}
+    ${d._warn?`<p class="small note me">${esc(d._warn)}</p>`:''}
+    ${dateIn('bas',d._d||ymd(Date.now()))}<div class="fields">${BAS.map(f=>fieldIn('bas',f,d[f.k])).join('')}</div>
+    <button class="btn-primary btn-wide" data-act="prog-save" data-v="bas">Guardar el informe de ${PEOPLE[ST.who]}</button>
+    <button class="btn-quiet btn-wide" data-act="bas-cancel">Cancelar</button></section>`;
+  return s+cambios('bas',['peso','grasa','musculo','esqueletico','visceral'])+progList('bas');
+}
+/* ---- control photos: three poses per date, kept in this phone's IndexedDB (never uploaded) ---- */
+let fdb=null, fotoIdx=null, fotoCache={}, fotoPend={};
+const fid=(who,d,pose)=>who+'|'+d+'|'+pose;
+function idb(){return new Promise((res,rej)=>{ if(fdb) return res(fdb); let r; try{r=indexedDB.open('gimnasioCasa',1)}catch(e){return rej(e)}
+  r.onupgradeneeded=()=>{ if(!r.result.objectStoreNames.contains('fotos')) r.result.createObjectStore('fotos',{keyPath:'id'}) };
+  r.onsuccess=()=>{fdb=r.result;res(fdb)}; r.onerror=()=>rej(r.error); r.onblocked=()=>rej(new Error('blocked'))})}
+const idbReq=(mode,fn)=>idb().then(db=>new Promise((res,rej)=>{const tx=db.transaction('fotos',mode), q=fn(tx.objectStore('fotos')); tx.oncomplete=()=>res(q&&q.result); tx.onerror=tx.onabort=()=>rej(tx.error)}));
+const onFotos=()=>ui.view==='historial'&&ui.prog==='fotos';
+function fotosLoad(){ if(fotoPend._idx) return; fotoPend._idx=true;
+  idbReq('readonly',s=>s.getAllKeys()).then(keys=>{fotoIdx=(keys||[]).map(k=>{const p=String(k).split('|'); return {id:String(k),who:p[0],d:p[1],pose:p[2]}}).filter(x=>PEOPLE[x.who]&&atOf(x.d)>0)},()=>{fotoIdx=[];fotoPend._err=true})
+   .then(()=>{fotoPend._idx=false; if(onFotos()) render()}) }
+const toBlob=u=>{const bin=atob(u.slice(u.indexOf(',')+1)), a=new Uint8Array(bin.length); for(let j=0;j<bin.length;j++) a[j]=bin.charCodeAt(j); return new Blob([a],{type:'image/jpeg'})};
+function fotoSrc(id){ if(fotoCache[id]) return fotoCache[id];
+  if(!fotoPend[id]){fotoPend[id]=true; idbReq('readonly',s=>s.get(id)).then(r=>{delete fotoPend[id]; if(r&&r.img){fotoCache[id]=URL.createObjectURL(toBlob(r.img)); if(onFotos()) render()}}).catch(()=>{fotoPend[id]='err'})}
+  return null }
+const loadImg=file=>new Promise((res,rej)=>{const url=URL.createObjectURL(file), i=new Image(); i.onload=()=>{URL.revokeObjectURL(url);res(i)}; i.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('img'))}; i.src=url});
+const fotoDay=()=>ui.draft.foto._d||ymd(Date.now());
+async function fotoSave(pose,file){
+  if(!file||!fotoIdx) return; const d=fotoDay(), who=ST.who; if(!(atOf(d)>0)||atOf(d)>Date.now()+864e5){toast('Revisa la fecha');return}
+  try{
+    const img=await loadImg(file), k=Math.min(1,1400/Math.max(img.naturalWidth,img.naturalHeight)), c=document.createElement('canvas');
+    c.width=Math.max(1,Math.round(img.naturalWidth*k)); c.height=Math.max(1,Math.round(img.naturalHeight*k)); c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+    const id=fid(who,d,pose); await idbReq('readwrite',s=>s.put({id,who,d,pose,img:c.toDataURL('image/jpeg',.82)}));
+    if(fotoCache[id]){URL.revokeObjectURL(fotoCache[id]);delete fotoCache[id]} delete fotoPend[id];
+    if(!fotoIdx.some(x=>x.id===id)) fotoIdx.push({id,who,d,pose});
+    try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persist() }catch(e){}
+    render(); toast('Foto guardada en este móvil');
+  }catch(e){toast('No se ha podido guardar la foto')}
+}
+function progFotos(){
+  if(!fotoIdx){fotosLoad(); return `<section class="card"><p class="muted">Cargando las fotos…</p></section>`}
+  const mine=fotoIdx.filter(x=>x.who===ST.who), dates=Array.from(new Set(mine.map(x=>x.d))).sort(), d=fotoDay(), today=mine.filter(x=>x.d===d);
+  const tile=(day,p,cap)=>{const id=fid(ST.who,day,p[0]), has=mine.some(x=>x.id===id), src=has?fotoSrc(id):null;
+    return `<figure class="shot">${src?`<img src="${src}" alt="${esc(p[1])}, ${esc(fmtDay(atOf(day)))}">`:`<span class="small muted">${has?'Cargando…':(cap?'Sin foto':esc(p[1]))}</span>`}${cap?`<figcaption>${esc(fmtDay(atOf(day)))}</figcaption>`:''}</figure>`};
+  let s=`<section class="card stack"><h2>Fotos de control</h2>
+   <p class="small muted">Una vez al mes. Siempre en el mismo sitio, con la misma luz, la misma ropa ajustada y a la misma distancia, con el móvil a la altura del ombligo. Cuerpo entero y postura relajada.</p>
+   ${fotoPend._err?'<p class="small" style="color:var(--danger)">Este navegador no deja guardar fotos (puede ser por el modo privado).</p>':''}
+   ${dateIn('foto',d)}
+   <div class="shots three">${POSES.map(p=>`<div class="stack tight">${tile(d,p)}${fileBtn('foto-'+p[0],today.some(x=>x.pose===p[0])?'Cambiar':'Añadir')}</div>`).join('')}</div>
+   <p class="small muted">Las fotos se guardan solo en este móvil. No se suben a internet.</p>
+   ${today.length?`<button class="btn-quiet btn-danger" data-act="foto-del" data-v="${esc(d)}">${ui.confirm==='fdel-'+d?'Pulsa otra vez para borrarlas':'Borrar las fotos de esta fecha'}</button>`:''}</section>`;
+  if(dates.length){
+    const a=dates.includes(ui.cmpA)?ui.cmpA:dates[0], b=dates.includes(ui.cmpB)?ui.cmpB:dates[dates.length-1], two=dates.length>1;
+    const opts=v=>dates.map(x=>`<option value="${esc(x)}"${x===v?' selected':''}>${esc(fmtDay(atOf(x)))}</option>`).join('');
+    s+=`<section class="card stack"><h2>Comparar</h2>${two?`<div class="fields"><label class="field"><span>Antes</span><select data-cmp="A">${opts(a)}</select></label><label class="field"><span>Después</span><select data-cmp="B">${opts(b)}</select></label></div>`
+      :'<p class="small muted">Cuando haya fotos de dos fechas, aquí se verán unas al lado de otras.</p>'}
+     ${POSES.map(p=>`<div class="stack tight"><h3>${esc(p[1])}</h3><div class="shots">${tile(a,p,true)}${two?tile(b,p,true):''}</div></div>`).join('')}</section>`;
+  }
+  return s;
+}
+/* ---- scale report: the picture is read on the phone itself (Tesseract, a free text reader that runs in the browser); only the numbers are kept ---- */
+let tessP=null;
+const loadTess=()=>tessP||(tessP=new Promise((res,rej)=>{const s=document.createElement('script'); s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+  s.onload=()=>window.Tesseract?res(window.Tesseract):rej(new Error('net')); s.onerror=()=>{tessP=null;s.remove();rej(new Error('net'))}; document.head.appendChild(s)}));
+/* the report as text -> the numbers. Labels are matched without accents; a number that lost its decimal point is put back if that makes it sensible */
+function parseInforme(raw){
+  const t=String(raw).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/(\d),(\d)/g,'$1.$2'), v={}, F={}; BAS.forEach(f=>{F[f.k]=f});
+  const put=(k,x)=>{const f=F[k]; if(v[k]!=null||!isFinite(x)) return; if(x>f.hi&&x/10>=f.lo&&x/10<=f.hi) x=x/10; if(x>=f.lo&&x<=f.hi) v[k]=Math.round(x*100)/100};
+  const get=(k,re,g)=>{const m=re.exec(t); if(m) put(k,+m[g||1])}, N='(\\d{1,4}(?:\\.\\d{1,2})?)', row=lab=>new RegExp(lab+'\\s*'+N+'\\s*\\(');
+  get('peso',new RegExp('(?:^|\\n)\\s*peso\\s*'+N+'\\s*\\('));
+  const mg=new RegExp('masa grasa\\s*'+N+'\\s*\\([^)\\n]*\\)\\s*'+N).exec(t); if(mg){put('masaGrasa',+mg[1]);put('grasa',+mg[2])}
+  get('masaGrasa',row('masa grasa')); get('osea',row('masa osea')); get('proteina',row('masa proteica')); get('agua',row('peso del agua')); get('musculo',row('masa muscular')); get('esqueletico',row('musculo esqueletico'));
+  if(v.grasa==null&&v.masaGrasa&&v.peso) put('grasa',Math.round(1000*v.masaGrasa/v.peso)/10);
+  get('grasa',new RegExp('tasa de grasa corporal\\s*\\n\\s*'+N+'\\s*(?:\\n|$)'));
+  get('imc',/\bbmi\s*\n\s*=?\s*(\d{2}\.\d)\b/);
+  const alt=/altura:?\s*(\d{3})/.exec(t); if(v.imc==null&&alt&&v.peso) put('imc',Math.round(10*v.peso/Math.pow(+alt[1]/100,2))/10);
+  get('puntos',/(\d{2,3})\s*\/\s*100\b/); get('visceral',/grasa visceral\s*(\d{1,2}(?:\.\d)?)/); get('basal',/metabolica basal\s*(\d{3,4})/); get('libreGrasa',new RegExp('libre de grasa\\s*'+N));
+  get('subcutanea',new RegExp('grasa subcutanea\\s*'+N)); get('smi',new RegExp('\\bsmi\\s*'+N)); get('edad',/edad corporal\s*(\d{2,3})/); get('whr',/\bwhr\s*(\d(?:\.\d{1,2})?)/);
+  const dm=/(\d{1,2})\/(\d{1,2})\/(20\d{2})/.exec(t), sx=/genero:?\s*(masculino|femenino|hombre|mujer)/.exec(t); let d=null;
+  if(dm){const ts=new Date(+dm[3],+dm[2]-1,+dm[1],12).getTime(); if(ts>0&&ts<Date.now()+864e5&&new Date(ts).getDate()===+dm[1]) d=ymd(ts)}
+  return {v,d,sex:sx?(/^(m|h)/.test(sx[1])?'papa':'mama'):null};
+}
+async function leerInforme(file){
+  if(!file||ui.busy) return; ui.busy=true; const line=m=>{ui.ocr=m; const el=$('ocr-line'); if(el) el.textContent=m}; ui.ocr='Preparando el lector…'; render();
+  let w=null, o=null, err=null;
+  try{
+    const img=await loadImg(file), T=await loadTess(); let pass=0;
+    w=await T.createWorker('spa',1,{logger:m=>{ if(m.status==='recognizing text') line('Leyendo el informe… parte '+(pass+1)+' de 3, '+Math.round(m.progress*100)+' %'); else line('Preparando el lector…') }});
+    /* small print reads better enlarged; the whole page, then the right column and the top table on their own, because the two columns confuse the reader */
+    const W=img.naturalWidth, H=img.naturalHeight, k=Math.min(2.5,Math.max(.4,2300/W),Math.sqrt(12e6/(W*H)));
+    const part=(x0,x1,y0,y1)=>{const c=document.createElement('canvas'), sw=W*(x1-x0), sh=H*(y1-y0); c.width=Math.max(1,Math.round(sw*k)); c.height=Math.max(1,Math.round(sh*k)); c.getContext('2d').drawImage(img,W*x0,H*y0,sw,sh,0,0,c.width,c.height); return c};
+    let text=''; for(const p of [[0,.64,0,.34],[.6,1,0,1],[0,1,0,1]]){const r=await w.recognize(part(p[0],p[1],p[2],p[3])); text+='\n'+r.data.text+'\n'; pass++}
+    o=parseInforme(text);
+  }catch(e){err=e&&e.message==='net'?'No se ha podido descargar el lector. La primera vez hace falta conexión a internet.':'No se ha podido leer esa imagen.'}
+  if(w){try{await w.terminate()}catch(e){}}
+  ui.busy=false; const n=o?Object.keys(o.v).length:0;
+  if(n<3){ui.ocr=err||'No se han encontrado los números en esa imagen. Prueba con una captura más nítida del informe completo, o escríbelos a mano.'; render(); return}
+  const d={_d:o.d||ymd(Date.now()),_n:n}; Object.keys(o.v).forEach(k=>{d[k]=String(o.v[k])});
+  if(o.sex&&o.sex!==ST.who) d._warn='Ojo: según el informe, parece el de '+PEOPLE[o.sex]+', y lo vas a guardar en '+PEOPLE[ST.who]+'. Si no es así, cancela y cambia arriba de quién es.';
+  ui.draft.bas=d; ui.ocr=null; render(); const el=$('prog-top'); if(el) el.scrollIntoView({block:'start'});
+}
+function progSesiones(){
+  const h=hist().slice().reverse(); let s='';
+  if(!h.length) return `<section class="card stack"><p><b>Todavía no hay sesiones de ${PEOPLE[ST.who]}.</b></p><p class="muted">Cuando termines una, aparecerá aquí con la fecha, los pesos y las repeticiones de cada ejercicio.</p><button class="btn-primary" data-act="tab" data-v="entrenar">Ir a entrenar</button></section>`;
   s+=`<p class="muted">${h.length} ${h.length===1?'sesión':'sesiones'} de ${PEOPLE[ST.who]}.</p>`;
   h.forEach(x=>{const mins=Math.max(1,Math.round((x.end-x.at)/60000)), open=ui.openHist===x.id, mm=MONTHS[x.m];
     s+=`<section class="card stack"><div class="row"><div class="grow"><b>${DAYMETA[x.day]?DAYMETA[x.day].title:esc(x.day)}</b>${mm?' <span class="muted small">· mes '+(x.m+1)+', '+esc(mm.name.toLowerCase())+'</span>':''}<br><span class="small muted">${esc(fmtDate(x.end))} · ${mins} min</span></div><button class="chip" data-act="hist-open" data-id="${esc(x.id)}" aria-expanded="${open}">${open?'Cerrar':'Ver'}</button></div>`;
-    if(open){s+=`<div class="tablewrap"><table>${Object.keys(x.sets).map(id=>{const e=EX[id]; if(!e) return ''; const st=x.sets[id], w=Math.max.apply(null,st.map(y=>+y.w||0));
+    if(open){s+=`<div class="tablewrap"><table>${Object.keys(x.sets).map(id=>{if(!EX[id]) return ''; const e=exIn(x,id), st=x.sets[id], w=Math.max.apply(null,st.map(y=>+y.w||0));
         return `<tr><td>${esc(e.name)}</td><td>${weighted(e)?esc(loadTxt(e,w))+'<br>':''}<span class="muted">${st.map(y=>esc(y.r)).join(', ')} ${e.unit==='s'?'s':'rep.'}</span></td></tr>`}).join('')}</table></div>
        <button class="btn-quiet btn-danger" data-act="hist-del" data-id="${esc(x.id)}">${ui.confirm==='del-'+x.id?'Pulsa otra vez para borrarla':'Borrar esta sesión'}</button>`}
     s+='</section>'});
   return s;
 }
+function viewProgreso(){
+  const parts=[['sesiones','Sesiones'],['medidas','Medidas'],['bascula','Báscula'],['fotos','Fotos']];
+  return `<header class="stack tight"><div class="eyebrow">Lo que lleváis hecho · ${PEOPLE[ST.who]}</div><h1>Progreso</h1></header>
+   <div class="seg" role="group" aria-label="De quién">${Object.keys(PEOPLE).map(k=>`<button data-act="who" data-v="${k}" aria-pressed="${ST.who===k}">${PEOPLE[k]}</button>`).join('')}</div>
+   <div class="seg four" id="prog-top" role="group" aria-label="Qué ver">${parts.map(x=>`<button data-act="prog" data-v="${x[0]}" aria-pressed="${ui.prog===x[0]}">${x[1]}</button>`).join('')}</div>`
+   +(ui.prog==='medidas'?progMedidas():ui.prog==='bascula'?progBascula():ui.prog==='fotos'?progFotos():progSesiones());
+}
 function render(){
   const c=cur(); if(ui.view==='sesion'&&!c) ui.view='entrenar';
-  $('app').innerHTML=ui.view==='sesion'?viewSesion():ui.view==='plan'?viewPlan():ui.view==='guia'?viewGuia():ui.view==='historial'?viewHistorial():viewEntrenar();
+  $('app').innerHTML=ui.view==='sesion'?viewSesion():ui.view==='plan'?viewPlan():ui.view==='guia'?viewGuia():ui.view==='historial'?viewProgreso():viewEntrenar();
   G.host=null;
   ['entrenar','plan','guia','historial'].forEach(v=>{const on=v===ui.view||(v==='entrenar'&&ui.view==='sesion'), b=$('tab-'+v); if(on) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current')});
   tick();
@@ -1194,7 +1429,22 @@ function render(){
 const twice=key=>{ if(ui.confirm===key&&Date.now()-ui.confirmAt<6000){ui.confirm=null;return true} ui.confirm=key;ui.confirmAt=Date.now();return false };
 const ACT={
   tab(d){ui.view=d.v;ui.confirm=null;ui.demo=null;render();window.scrollTo(0,0)},
-  who(d){ if(!PEOPLE[d.v]) return; ST.who=d.v;save();ui.confirm=null;ui.openHist=null;ui.demo=null;rest=null;render()},
+  who(d){ if(!PEOPLE[d.v]||ui.busy) return; ST.who=d.v;save();ui.confirm=null;ui.openHist=null;ui.demo=null;ui.draft={med:{},bas:null,foto:{}};ui.ocr=null;ui.cmpA=ui.cmpB=null;rest=null;render()},
+  prog(d){ if(!['sesiones','medidas','bascula','fotos'].includes(d.v)) return; const jump=ui.view!=='historial'; ui.view='historial';ui.prog=d.v;ui.confirm=null;ui.openHist=null;render(); if(jump) window.scrollTo(0,0)},
+  'prog-save'(d){
+    const kind=d.v, dr=ui.draft[kind]; if(!PF[kind]||!dr) return; const at=atOf(dr._d||ymd(Date.now())), v={}; let bad=null;
+    PF[kind].forEach(f=>{const raw=dr[f.k]; if(raw==null||String(raw).trim()==='') return; const x=+String(raw).replace(',','.'); if(!isFinite(x)||x<f.lo||x>f.hi) bad=bad||f.n; else v[f.k]=Math.round(x*100)/100});
+    if(bad){toast('Revisa el dato de «'+bad+'»: no parece posible');return}
+    if(!(at>0)||at>Date.now()+864e5){toast('Revisa la fecha');return}
+    if(!Object.keys(v).length){toast('Escribe al menos un dato');return}
+    ST.prog[ST.who].push({id:'p'+Date.now().toString(36),k:kind,at,v}); ST.prog[ST.who].sort((a,b)=>a.at-b.at);
+    ui.draft[kind]=kind==='bas'?null:{}; ui.ocr=null; save(); render(); toast(kind==='med'?'Medidas guardadas':'Informe guardado'); sync(true)},
+  'prog-del'(d){ if(!twice('del-'+d.id)){render();return} ST.prog[ST.who]=(ST.prog[ST.who]||[]).filter(x=>x.id!==d.id);
+    const y=ST.sync[ST.who]; if(!y.del.includes(d.id)) y.del.push(d.id); y.at=Date.now(); save();render();toast('Control borrado');sync(true)},
+  'bas-manual'(){ if(ui.busy) return; ui.draft.bas={_d:ymd(Date.now())};ui.ocr=null;render()},
+  'bas-cancel'(){ui.draft.bas=null;ui.ocr=null;render()},
+  'foto-del'(d){ if(!fotoIdx) return; if(!twice('fdel-'+d.v)){render();return} const ids=fotoIdx.filter(x=>x.who===ST.who&&x.d===d.v).map(x=>x.id);
+    idbReq('readwrite',s=>{ids.forEach(id=>s.delete(id))}).then(()=>{ids.forEach(id=>{ if(fotoCache[id]){URL.revokeObjectURL(fotoCache[id]);delete fotoCache[id]} }); fotoIdx=fotoIdx.filter(x=>!ids.includes(x.id)); render(); toast('Fotos borradas')},()=>toast('No se han podido borrar'))},
   start(d){
     if(!DAYMETA[d.v]) return; const p=pos(), m=month(), wk=week(), def=QEX[m.q][d.v], sets={}, pl={}, rng={}, light=[], lv={};
     def.blocks.forEach(b=>b.ex.forEach(id=>{const q=plan(id,m.sch); pl[id]=q; rng[id]=repsFor(id,m.sch); if(lightIn(id,m.sch)) light.push(id); if(LV[id]) lv[id]=lvOf(id);
@@ -1242,7 +1492,7 @@ const ACT={
     /* the plan moves on by sessions done; a session started in an earlier month does not count twice */
     const p=ST.pos[c.who]; let msg='Sesión guardada. Buen trabajo.';
     if(p.m===c.m){ST.sync[c.who].at=Date.now(); p.n++; if(p.n>=PER_MONTH){p.n=0; if(p.m>=MONTHS.length-1){p.m=LOOP_TO;p.y=(p.y||1)+1} else p.m++; msg='Mes terminado. El próximo día empieza el mes '+(p.m+1)+': '+MONTHS[p.m].name.toLowerCase()+'.'}}
-    save(); rest=null;ui.view='historial';ui.openHist=c.id;ui.confirm=null;render();window.scrollTo(0,0);toast(msg);sync(true)
+    save(); rest=null;ui.view='historial';ui.prog='sesiones';ui.openHist=c.id;ui.confirm=null;render();window.scrollTo(0,0);toast(msg);sync(true)
   },
   discard(){ if(!twice('discard')){render();return} ST.cur[ST.who]=null;save();rest=null;ui.view='entrenar';render();window.scrollTo(0,0);toast('Sesión descartada')},
   'hist-open'(d){ui.openHist=ui.openHist===d.id?null:d.id;ui.confirm=null;render()},
@@ -1254,13 +1504,19 @@ const ACT={
     p.n=0; ST.sync[ST.who].at=Date.now(); save(); render(); toast('Ahora: mes '+(p.m+1)+', '+MONTHS[p.m].name.toLowerCase()); sync(true)}
 };
 addEventListener('click',e=>{const b=e.target.closest('[data-act]'); if(!b||b.disabled) return; const f=ACT[b.dataset.act]; if(f) f(b.dataset)});
-addEventListener('input',e=>{const t=e.target, c=cur(); if(!c||!t.dataset) return;
+addEventListener('input',e=>{const t=e.target, c=cur(); if(!t.dataset) return;
+  if(t.dataset.pf){const a=t.dataset.pf.split('.'), dr=ui.draft[a[0]]; if(dr) dr[a[1]]=t.value; return}
+  if(!c) return;
   if(t.dataset.ex&&c.sets[t.dataset.ex]){const st=c.sets[t.dataset.ex][+t.dataset.i]; if(st){st[t.dataset.f]=t.value;
       /* a weight typed in the first set carries down to the sets not done yet */
       if(t.dataset.f==='w'&&+t.dataset.i===0) c.sets[t.dataset.ex].forEach((s,i)=>{ if(i>0&&!s.done){s.w=t.value;const o=$('w-'+t.dataset.ex+'-'+i); if(o) o.value=t.value} });
       save()}}
 });
-addEventListener('change',e=>{const t=e.target, c=cur(); if(!c||!t.dataset) return;
+addEventListener('change',e=>{const t=e.target, c=cur(); if(!t.dataset) return;
+  if(t.dataset.file){const f=t.files&&t.files[0], what=t.dataset.file; t.value=''; if(!f) return; if(what==='ocr') leerInforme(f); else if(what.indexOf('foto-')===0) fotoSave(what.slice(5),f); return}
+  if(t.dataset.cmp){ui['cmp'+t.dataset.cmp]=t.value;render();return}
+  if(t.dataset.pf==='foto._d'){ui.confirm=null;render();return}   /* another date: show the photos already saved for it */
+  if(!c) return;
   if(t.dataset.warm){c.warm[t.dataset.warm]=t.checked;save()}
   if(t.dataset.cardio){c.cardio=t.checked;save()}
   if(t.dataset.stretch){c.stretch=t.checked;save()}

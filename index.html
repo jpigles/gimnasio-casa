@@ -38,7 +38,7 @@
 [hidden]{display:none!important}
 body{background:var(--bg);color:var(--fg);font-family:var(--text);font-size:17px;line-height:1.45;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
-  padding-block:16px 210px;-webkit-text-size-adjust:100%}
+  padding-block:16px 250px;-webkit-text-size-adjust:100%}
 #app{max-width:600px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
 h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance;line-height:1.1}
 h1{font-size:2rem;font-weight:800}
@@ -113,14 +113,16 @@ td,th{text-align:left;padding:7px 4px;border-top:1px solid var(--line);font-size
 .tabs{display:flex}
 .tabs button{flex:1;border:0;border-radius:0;background:none;min-height:56px;font-family:var(--display);font-size:1.05rem;color:var(--muted);border-top:3px solid transparent}
 .tabs button[aria-current="page"]{color:var(--fg);border-top-color:var(--primary)}
-.now{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.now{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.now .now-label{order:-1;flex:1 0 100%}
+.now .clock{flex:1}
 .now .clock{font-family:var(--display);font-weight:800;font-size:2.7rem;line-height:1;font-variant-numeric:tabular-nums;min-width:4.1ch}
 .now.go .clock{color:var(--ok)}
 .now-label{flex:1;min-width:0;border:0;background:none;padding:0;text-align:left;display:flex;flex-direction:column;gap:2px;font-weight:400;min-height:48px;justify-content:center}
-.now-label b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.now-label b,.now-label>.small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .now .bar{height:5px;background:var(--sunk);border-radius:3px;overflow:hidden}
 .now .bar i{display:block;height:100%;background:var(--primary)}
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(170px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:9px 16px;border-radius:99px;font-weight:700;z-index:30;max-width:90vw;text-align:center}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(215px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:9px 16px;border-radius:99px;font-weight:700;z-index:30;max-width:90vw;text-align:center}
 @media (prefers-reduced-motion: reduce){ *{scroll-behavior:auto!important} }
 </style>
 </head>
@@ -137,6 +139,7 @@ td,th{text-align:left;padding:7px 4px;border-top:1px solid var(--line);font-size
   </div>
   <nav class="tabs" aria-label="Secciones">
     <button id="tab-entrenar" data-act="tab" data-v="entrenar">Entrenar</button>
+    <button id="tab-plan" data-act="tab" data-v="plan">Plan</button>
     <button id="tab-guia" data-act="tab" data-v="guia">Guía</button>
     <button id="tab-historial" data-act="tab" data-v="historial">Historial</button>
   </nav>
@@ -358,8 +361,27 @@ const ANIMS={
   P(O({hR:[.2,1.3,.06],hL:[.2,1.3,-.06]},feet(0,.08,.17))),
   P(O({pel:[-.38,.56,0],t:28,hR:[.08,.94,.06],hL:[.08,.94,-.06]},feet(0,.08,.17)))]},
  rdlbar:{cam:30,eq:[{k:'barbell'}],seq:[[1,1700,300],[0,900,400]],f:[
-  P(O({},both([4,6,4,0]))),P(O({pel:[-.17,.87,0],t:60},both([-13,6,-13,0])))]}
+  P(O({},both([4,6,4,0]))),P(O({pel:[-.17,.87,0],t:60},both([-13,6,-13,0])))]},
+ curl:{cam:40,eq:[{k:'db',h:'RL',ax:'z'}],seq:[[1,800,300],[0,1400,300]],f:[
+  P(O({},both([0,8,8,6]))),P(O({},both([0,8,150,6])))]},
+ pushdown:{cam:40,cx:.25,cy:1,dist:5.2,eq:[{k:'cable',col:[.8,0],y:1.95,to:'mid'}],seq:[[1,800,400],[0,1400,300]],f:[
+  P(O({pel:[0,.92,0],t:8},feet(0,.08,.14),both([8,5,115,-4]))),P(O({pel:[0,.92,0],t:8},feet(0,.08,.14),both([8,5,12,-2])))]},
+ stepuplow:{cam:35,cx:.15,cy:1,dist:5.2,eq:[{k:'box',x:[.12,.56],z:[-.3,.3],h:.2}],seq:[[1,900,400],[0,1700,300]],f:[
+  P(O({pel:[.06,.92,0],t:8,fR:[.3,.28,.1],fL:[-.06,.08,-.1]},both([0,8,10,0]))),
+  P(O({pel:[.3,1.125,0],fR:[.3,.28,.1],fL:[.36,.28,-.1]},both([0,8,10,0])))]},
+ /* ---- static stretches (one pose each) ---- */
+ st_isquios:{cam:30,cx:.25,cy:.7,dist:4.6,eq:[{k:'bench',x:[-.3,.12],z:[-.3,.3],h:.45}],f:[
+  P({pel:[0,.56,0],t:38,fR:[.69,.08,.1],tpR:.3,fL:[.36,.08,-.14],hR:[.45,.48,.1],hL:[.3,.56,-.12]})]},
+ st_cadera:{cam:30,f:[P({pel:[.1,.5,0],t:-3,fL:[.5,.08,-.11],fR:[-.45,.05,.11],tpR:3,aR:HIPS,aL:HIPS})]},
+ st_gluteo:{cam:20,cx:.2,cy:.45,dist:4.4,kp:[-1,1,0],f:[
+  P({pel:[0,.13,0],t:-90,fL:[.84,.1,-.09],fR:[.26,.44,.09],tpL:.3,tpR:.6,hR:[-.02,.47,.12],hL:[-.02,.45,.04]})]},
+ st_pecho:{cam:60,f:[P(O({pel:[0,.925,0],t:-4},both([-38,14,-52,-10])))]},
+ st_espalda:{cam:25,eq:[{k:'fixbar',x:.5,y:.95,len:1}],f:[
+  P({pel:[-.56,.9,0],t:84,fR:[-.56,.08,.11],fL:[-.56,.08,-.11],hR:[.47,.95,.16],hL:[.47,.95,-.16]})]},
+ st_gemelos:{cam:-30,cx:.15,eq:[{k:'wall',x:.72,z:[-.5,.5],h:1.7}],f:[
+  P({pel:[0,.84,0],t:14,fL:[.3,.08,-.1],fR:[-.36,.08,.1],hR:[.63,1.22,.16],hL:[.63,1.22,-.16]})]}
 };
+ANIMS.inclineplank=O({},ANIMS.inclinepush,{f:[ANIMS.inclinepush.f[0]],seq:undefined});
 ANIMS.bridgebar=O({},ANIMS.glutebridge,{eq:[{k:'barbell',len:1.1,r:.11}]});
 ANIMS.carry2=O({},ANIMS.carry,{eq:[{k:'db',h:'RL',ax:'x'}],f:ANIMS.carry.f.map(p=>O({},p,{aL:[0,6,0,0]}))});
 function lerpPose(a,b,u){const o={};for(const k in a){const x=a[k],y=b[k];o[k]=y==null?x:Array.isArray(x)?x.map((v,i)=>v+(y[i]-v)*u):x+(y-x)*u}return o}
@@ -530,7 +552,7 @@ document.addEventListener('pointermove',e=>{if(G.drag) G.yawOff=G.drag.y0-(e.cli
 /* ============ Gimnasio en Casa: rutina, estado y pantallas ============
    The 3D figure code above this point is copied at build time from the team app (index.html in the project root).
    Everything from here down belongs to this page only. Text shown to the reader is Spanish (Spain). */
-const APP_VERSION='2026.11.30.1224';
+const APP_VERSION='2026.11.30.1242';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=v=>(+v).toLocaleString('es-ES',{maximumFractionDigits:2});
@@ -598,13 +620,6 @@ const EX={
   avoid:'Si molesta el hombro por delante, no lleves las manos tan atrás y baja un poco los codos.',
   errs:['Despegar los hombros del respaldo al empujar.','Subir los codos por encima de los hombros.','Dejar caer el peso de golpe.'],
   video:'press de pecho en máquina sentado técnica correcta'},
- pmr:{name:'Peso muerto rumano con barra',where:'Barra de 10 kg con discos',sets:3,reps:[8,10],load:'kg',start:{papa:20,mama:10},step:2.5,anim:'rdlbar',tempo:'Baja en 3 segundos, sube en 1 o 2.',
-  how:['De pie, barra pegada a los muslos, pies a la anchura de la cadera y rodillas ligeramente flexionadas.','Lleva la cadera hacia atrás, como si quisieras cerrar una puerta con el trasero. La barra baja rozando las piernas.','Baja hasta justo debajo de las rodillas, o hasta donde la espalda siga recta.','Sube apretando los glúteos y llevando la cadera hacia delante.'],
-  p:['isquios','gluteos'],s:['lumbares','antebrazos'],feel:'Un estiramiento en la parte de atrás de los muslos al bajar, y los glúteos al subir.',
-  avoid:'La zona lumbar trabaja, pero no debe doler. Si tira de la espalda, baja menos y acerca la barra a las piernas.',
-  errs:['Redondear la espalda.','Doblar mucho las rodillas: eso lo convierte en una sentadilla.','Separar la barra de las piernas.'],
-  tip:{papa:'Este es tu ejercicio de movilidad. Bajar despacio con la espalda recta alarga los isquiotibiales. No fuerces la profundidad: ganarás recorrido con las semanas.',mama:'Empieza con la barra sola (10 kg) hasta que el gesto salga solo.'},
-  video:'peso muerto rumano con barra técnica principiantes'},
  puente:{name:'Puente de glúteo',where:'Suelo o esterilla · barra acolchada sobre la cadera',sets:3,reps:[10,12],load:'kg',start:{papa:10,mama:0},first:{papa:10,mama:10},step:5,anim:'bridgebar',tempo:'Sube en 1 segundo, aguanta 1 arriba, baja en 2.',
   how:['Túmbate boca arriba, rodillas dobladas y pies apoyados cerca de los glúteos, a la anchura de la cadera.','Si usas peso, coloca la barra con la funda acolchada sobre el pliegue de la cadera y sujétala con las manos.','Aprieta los glúteos y sube la cadera hasta que hombros, cadera y rodillas formen una línea.','Aguanta un segundo arriba y baja despacio.'],
   p:['gluteos'],s:['isquios'],feel:'En los glúteos, sobre todo arriba del todo.',
@@ -671,53 +686,161 @@ const EX={
   harder:'Cuando 15 sean fáciles, hazlas a una pierna.',
   video:'elevación de talones de pie técnica'}
 };
-const DAYS={
- A:{title:'Día A',sub:'Prensa, jalón, pecho y peso muerto',mins:'45 a 50',cardio:'elíptica',
-  blocks:[{ex:['prensa','jalon']},{ex:['pecho','pmr']},{ex:['puente','pallof']},{ex:['granjero'],opt:true}]},
- B:{title:'Día B',sub:'Sentadilla, remo, hombros y femoral',mins:'45 a 50',cardio:'remo',
-  blocks:[{ex:['sentadilla','remo']},{ex:['hombros','femoral']},{ex:['flexiones','birddog']},{ex:['talones'],opt:true}]}
+Object.assign(EX,{
+ plancha:{name:'Plancha con manos en el banco',where:'Manos en el banco, cuerpo recto',sets:2,reps:[20,30],unit:'s',load:null,anim:'inclineplank',tempo:'Respira con normalidad mientras aguantas.',
+  how:['Apoya las manos en el banco, a la anchura de los hombros, y lleva los pies atrás.','Cuerpo recto de la cabeza a los talones. Aprieta el abdomen y los glúteos.','Aguanta el tiempo marcado sin que la cadera suba ni se hunda.','Apoya las rodillas para descansar.'],
+  p:['abdomen'],s:['oblicuos','hombros'],feel:'En el abdomen, como cuando lo aprietas para toser.',
+  avoid:'Si lo notas en la zona lumbar, la cadera se está hundiendo. Súbela un poco o acorta el tiempo.',
+  errs:['Hundir la cadera.','Levantar mucho el trasero.','Aguantar la respiración.'],
+  harder:'Cuando aguantes 30 segundos, apoya los antebrazos en el banco en lugar de las manos.',
+  video:'plancha inclinada con manos en banco principiantes'},
+ deadbug:{name:'Bicho muerto',where:'Tumbado boca arriba en la esterilla',sets:2,reps:[6,8],side:'lado',load:null,anim:'deadbug',tempo:'Baja en 3 segundos, vuelve en 2.',
+  how:['Túmbate boca arriba con los brazos estirados hacia el techo y las caderas y rodillas en ángulo recto.','Pega la zona lumbar al suelo.','Baja despacio un brazo por detrás de la cabeza y estira la pierna contraria, sin tocar el suelo.','Vuelve y cambia de lado. La zona lumbar no se despega en ningún momento.'],
+  p:['abdomen'],s:['oblicuos'],feel:'En el abdomen.',
+  avoid:'Si la zona lumbar se despega del suelo, baja menos la pierna.',
+  errs:['Arquear la zona lumbar.','Ir deprisa.','Aguantar la respiración.'],
+  harder:'Cuando 8 por lado sean fáciles, baja la pierna más cerca del suelo.',
+  video:'dead bug ejercicio abdominal técnica correcta'},
+ curl:{name:'Curl de bíceps con mancuernas',where:'De pie, una mancuerna en cada mano',sets:2,reps:[10,12],load:'hand',start:{papa:6,mama:3},step:1,anim:'curl',tempo:'Sube en 2 segundos, baja en 3.',
+  how:['De pie, brazos estirados a los lados y palmas mirando al frente.','Con los codos pegados al cuerpo, sube las mancuernas hacia los hombros.','Aprieta un segundo arriba.','Baja despacio hasta estirar los brazos.'],
+  p:['biceps'],s:['antebrazos'],feel:'En la parte de delante del brazo.',
+  avoid:'Si te balanceas para subir, pesa demasiado.',
+  errs:['Mover los codos hacia delante.','Balancear el cuerpo.','Bajar solo a medias.'],
+  video:'curl de bíceps con mancuernas de pie técnica'},
+ triceps:{name:'Extensión de tríceps en polea alta',where:'Multigym · polea alta con la barra corta',sets:2,reps:[10,12],load:'kg',start:{papa:12,mama:6},step:6,anim:'pushdown',tempo:'Baja en 2 segundos, sube en 3.',
+  how:['De pie frente a la polea alta, agarra la barra con las palmas hacia abajo.','Pega los codos a los costados. Solo se mueven los antebrazos.','Empuja hacia abajo hasta estirar los brazos.','Sube despacio hasta que los antebrazos pasen un poco de la horizontal.'],
+  p:['triceps'],s:[],feel:'En la parte de atrás del brazo.',
+  avoid:'Si los codos se separan del cuerpo o los hombros se van hacia delante, baja el peso.',
+  errs:['Separar los codos.','Echarse encima de la barra.','Subir de golpe.'],
+  video:'extensión de tríceps en polea alta técnica'},
+ escalon:{name:'Subida al escalón',where:'Escalón estable de unos 20 cm, junto a la barra de la pared',sets:3,reps:[8,10],side:'pierna',load:'hand',start:{papa:0,mama:0},first:{papa:4,mama:2},step:1,anim:'stepuplow',tempo:'Sube en 1 o 2 segundos, baja en 3.',
+  how:['Pon un pie entero encima del escalón.','Sube empujando con la pierna de arriba, sin impulsarte con la de abajo.','Ponte de pie del todo sobre el escalón.','Baja despacio con la misma pierna hasta tocar el suelo. Haz todas las repeticiones y cambia.'],
+  p:['cuadriceps','gluteos'],s:['gemelos'],feel:'En el muslo y el glúteo de la pierna que está en el escalón.',
+  avoid:'Si la rodilla se va hacia dentro, usa un escalón más bajo y agárrate.',
+  errs:['Impulsarse con la pierna de abajo.','Dejarse caer al bajar.','Meter la rodilla hacia dentro.'],
+  tip:{papa:'Agárrate a la barra de la pared las primeras semanas. Trabaja el equilibrio y la cadera sin tener que bajar mucho.'},
+  video:'subida al cajón step up técnica principiantes'},
+ remo1:{name:'Remo con mancuerna a una mano',where:'Una mano apoyada en el banco',sets:3,reps:[10,12],side:'lado',load:'hand',start:{papa:8,mama:5},step:1,anim:'sarow',tempo:'Sube en 2 segundos, baja en 3.',
+  how:['Apoya una mano en el banco, con la espalda recta y casi paralela al suelo.','Con la otra mano, deja colgar la mancuerna con el brazo estirado.','Sube el codo hacia la cadera, pegado al cuerpo.','Baja despacio. Termina las repeticiones y cambia de lado.'],
+  p:['dorsales','espaldaAlta'],s:['biceps'],feel:'En el lateral de la espalda del brazo que tira.',
+  avoid:'Si el tronco gira para subir la mancuerna, pesa demasiado.',
+  errs:['Girar el tronco.','Encoger el hombro.','Redondear la espalda.'],
+  video:'remo con mancuerna a una mano en banco técnica'},
+ talones1:{name:'Elevación de talones a una pierna',where:'De pie, agarrado a la barra de la pared',sets:2,reps:[8,12],side:'pierna',load:null,anim:'slcalf',tempo:'Sube en 1 segundo, aguanta 1, baja en 3.',
+  how:['De pie sobre una pierna, con una mano en la barra de la pared.','Sube sobre la punta todo lo que puedas.','Aguanta un segundo arriba.','Baja despacio hasta apoyar el talón. Termina y cambia de pierna.'],
+  p:['gemelos'],s:[],feel:'En el gemelo de la pierna de apoyo.',
+  avoid:'Si el tobillo se tuerce hacia fuera, vuelve a hacerlas con las dos piernas.',
+  errs:['Rebotar abajo.','Subir solo a medias.','Soltar la barra antes de tiempo.'],
+  harder:'Cuando 12 por pierna sean fáciles, baja en 5 segundos.',
+  video:'elevación de talones a una pierna técnica'}
+});
+/* main = the big lifts whose sets and repetitions change with the month; soft = never trained in the heaviest range */
+['prensa','jalon','pecho','remo','sentadilla','escalon','remo1','hombros'].forEach(id=>{EX[id].main=true});
+['femoral','puente'].forEach(id=>{EX[id].main=true;EX[id].soft=true});
+/* the lighter try-out set: about half the weight, never below what the machine or the empty bar allows */
+EX.puente.min=10; EX.puente.max=60; Object.keys(EX).forEach(id=>{ if(EX[id].step===6){EX[id].min=6;EX[id].max=72} });   /* the stack goes from 6 to 72 kg; bar and plates add up to 60 kg */
+
+/* ============ El plan del año ============
+   Twelve months of four weeks (eight sessions each). The big lifts stay all year; the smaller exercises change every three months;
+   sets, repetitions and weight change every month. The plan moves on by sessions done, not by the calendar. */
+const QEX=[
+ {A:{sub:'Prensa, jalón, pecho y remo',blocks:[{ex:['prensa','jalon']},{ex:['pecho','remo']},{ex:['puente','pallof']},{ex:['granjero'],opt:true}]},
+  B:{sub:'Sentadilla, remo, hombros y femoral',blocks:[{ex:['sentadilla','remo']},{ex:['hombros','femoral']},{ex:['flexiones','birddog']},{ex:['talones'],opt:true}]}},
+ {A:{sub:'Prensa, jalón, pecho, remo y brazos',blocks:[{ex:['prensa','jalon']},{ex:['pecho','remo']},{ex:['puente','plancha']},{ex:['curl','triceps'],opt:true}]},
+  B:{sub:'Sentadilla, remo, hombros y femoral',blocks:[{ex:['sentadilla','remo']},{ex:['hombros','femoral']},{ex:['flexiones','deadbug']},{ex:['talones'],opt:true}]}},
+ {A:{sub:'Prensa, jalón, pecho y remo',blocks:[{ex:['prensa','jalon']},{ex:['pecho','remo']},{ex:['puente','pallof']},{ex:['granjero'],opt:true}]},
+  B:{sub:'Escalón, remo a una mano, hombros y femoral',blocks:[{ex:['escalon','remo1']},{ex:['hombros','femoral']},{ex:['flexiones','birddog']},{ex:['talones1'],opt:true}]}},
+ {A:{sub:'Prensa, jalón, pecho, remo y brazos',blocks:[{ex:['prensa','jalon']},{ex:['pecho','remo']},{ex:['puente','plancha']},{ex:['curl','triceps'],opt:true}]},
+  B:{sub:'Sentadilla, remo a una mano, hombros y femoral',blocks:[{ex:['sentadilla','remo1']},{ex:['hombros','femoral']},{ex:['flexiones','deadbug']},{ex:['talones1'],opt:true}]}}
+];
+const SCH={
+ aprender:{vol:'Poco volumen',what:'2 series por ejercicio las dos primeras semanas y 3 después, de 10 a 12 repeticiones.',peso:'Pesos de partida. Súbelos solo cuando el gesto salga limpio.'},
+ base:{vol:'Volumen normal',what:'3 series de 10 a 12 repeticiones.',peso:'Empieza con el peso con el que acabaste el mes anterior. Primero suma repeticiones; cuando llegues a 12 en todas las series, sube.'},
+ medio:{vol:'Volumen normal',what:'3 series de 8 a 10 repeticiones en los ejercicios grandes.',peso:'Un escalón más de peso que el mes anterior, con menos repeticiones.'},
+ fuerza:{vol:'Más series, más peso',what:'4 series de 6 a 8 repeticiones en los ejercicios grandes y 2 series en el resto.',peso:'El mes más pesado: un escalón más. Termina siempre con 2 repeticiones de sobra.'},
+ volumen:{vol:'Más repeticiones, menos peso',what:'3 series de 12 a 15 repeticiones.',peso:'Baja un escalón de peso y haz más repeticiones. Las articulaciones descansan del peso alto.'},
+ rapido:{vol:'Menos volumen: mes de descarga',what:'3 series de 6 a 8 repeticiones, ligeras y rápidas.',peso:'Un escalón menos de peso. Sube rápido, en 1 segundo, y baja lento, en 3. Te tienen que sobrar 4 o 5 repeticiones. Este mes no se sube el peso.'}
 };
-const codeOf=(day,id)=>{const b=DAYS[day].blocks; for(let i=0;i<b.length;i++){const j=b[i].ex.indexOf(id); if(j>=0) return (i+1)+(b[i].ex.length>1?'AB'[j]:'')} return ''};
-const REST=60, SWAP=30, INTRO=4;
+const MONTHS=[
+ {name:'Aprender el gesto',sch:'aprender',q:0},{name:'Coger base',sch:'base',q:0},{name:'Un poco más de peso',sch:'medio',q:0},
+ {name:'Ejercicios nuevos',sch:'base',q:1},{name:'Fuerza',sch:'fuerza',q:1},{name:'Más repeticiones',sch:'volumen',q:1},
+ {name:'Cambio de ejercicios',sch:'medio',q:2},{name:'Rápido y ligero',sch:'rapido',q:2},{name:'Fuerza',sch:'fuerza',q:2},
+ {name:'Más repeticiones',sch:'volumen',q:3},{name:'Fuerza',sch:'fuerza',q:3},{name:'Cierre del año',sch:'medio',q:3}
+];
+const PER_MONTH=8, LOOP_TO=3;   /* after month 12 the plan goes back to month 4 */
+const DAYMETA={A:{title:'Día A',cardio:'elíptica'},B:{title:'Día B',cardio:'remo'}};
+const weighted=e=>e.load==='kg'||e.load==='hand';
+const repsFor=(id,sch)=>{const e=EX[id]; if(!e.main||!weighted(e)) return e.reps;
+  if(sch==='volumen') return [12,15]; if(sch==='medio') return [8,10];
+  if(sch==='fuerza') return e.soft?[8,10]:[6,8]; if(sch==='rapido'&&!e.soft) return [6,8]; return e.reps};
+const lightIn=(id,sch)=>sch==='rapido'&&EX[id].main&&!EX[id].soft&&weighted(EX[id]);
+const setsFor=(id,sch,week)=>{const e=EX[id];
+  if(sch==='aprender') return week<=2?Math.min(e.sets,2):e.sets;
+  const n=sch==='fuerza'?(e.main&&!e.soft?4:2):e.sets; return week===1?Math.max(2,n-1):n};
+const codeOf=(blocks,id)=>{for(let i=0;i<blocks.length;i++){const j=blocks[i].ex.indexOf(id); if(j>=0) return (i+1)+(blocks[i].ex.length>1?'AB'[j]:'')} return ''};
+const REST=60, SWAP=30;
+
+/* ---- estiramientos del final: unos 5 minutos ---- */
+const STRETCH=[
+ {id:'isquios',name:'Isquiotibiales, sentado',both:true,anim:'st_isquios',p:['isquios'],s:['gemelos'],how:'Siéntate en el borde del banco con una pierna estirada y el talón en el suelo. Con la espalda recta, inclina el tronco hacia delante desde la cadera hasta notar tensión detrás del muslo.',tip:{papa:'El más importante para ti. No rebotes ni redondees la espalda para llegar más lejos.'}},
+ {id:'cadera',name:'Flexor de la cadera',both:true,anim:'st_cadera',p:['cuadriceps'],s:[],how:'Una rodilla en el suelo sobre un cojín y el otro pie delante. Aprieta el glúteo de la pierna de atrás y lleva la cadera hacia delante sin arquear la espalda. Se nota delante de la cadera de la pierna de atrás.',tip:{papa:'Si la rodilla molesta, hazlo de pie con un pie adelantado, agarrado a la barra de la pared.'}},
+ {id:'gluteo',name:'Glúteo, rodilla al pecho',both:true,anim:'st_gluteo',p:['gluteos'],s:['lumbares'],how:'Tumbado boca arriba, abraza una rodilla y llévala hacia el pecho. La otra pierna se queda estirada en el suelo.'},
+ {id:'gemelos',name:'Gemelos contra la pared',both:true,anim:'st_gemelos',p:['gemelos'],s:[],how:'Manos en la pared, una pierna atrás con la rodilla estirada y el talón pegado al suelo. Lleva la cadera hacia la pared.'},
+ {id:'pecho',name:'Pecho y hombros',both:false,anim:'st_pecho',p:['pecho'],s:['hombros'],how:'De pie, entrelaza las manos detrás de la espalda, junta los omóplatos y separa las manos del cuerpo. Mirada al frente.'},
+ {id:'espalda',name:'Espalda, agarrado a la barra',both:false,anim:'st_espalda',p:['dorsales'],s:['hombros','isquios'],how:'Agárrate a la barra de la pared, da unos pasos atrás y deja caer el pecho hacia el suelo con los brazos estirados y la cadera atrás.'}
+];
 
 /* ============ Estado (se guarda solo en este dispositivo) ============ */
 const KEY='gimnasioCasa.v1';
-let ST={who:'papa',hist:{papa:[],mama:[]},cur:{papa:null,mama:null}};
-try{const raw=localStorage.getItem(KEY); if(raw){const o=JSON.parse(raw); if(o&&typeof o==='object'){ST=Object.assign(ST,o); ST.hist=Object.assign({papa:[],mama:[]},o.hist||{}); ST.cur=Object.assign({papa:null,mama:null},o.cur||{})}}}catch(e){}
+let ST={who:'papa',hist:{papa:[],mama:[]},cur:{papa:null,mama:null},pos:{papa:null,mama:null}};
+try{const raw=localStorage.getItem(KEY); if(raw){const o=JSON.parse(raw); if(o&&typeof o==='object'){ST=Object.assign(ST,o); ST.hist=Object.assign({papa:[],mama:[]},o.hist||{}); ST.cur=Object.assign({papa:null,mama:null},o.cur||{}); ST.pos=Object.assign({papa:null,mama:null},o.pos||{})}}}catch(e){}
 if(!PEOPLE[ST.who]) ST.who='papa';
+Object.keys(PEOPLE).forEach(k=>{
+  const p=ST.pos[k]; if(!p||!(p.m>=0&&p.m<MONTHS.length)) ST.pos[k]={m:0,n:Math.min(PER_MONTH-1,(ST.hist[k]||[]).length),y:1};
+  const c=ST.cur[k]; if(c&&(!c.blocks||!c.rng)) ST.cur[k]=null;   /* an open session saved by an older version of the page */
+});
 let saveOk=true;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(ST));saveOk=true}catch(e){saveOk=false}}
 let ui={view:'entrenar',demo:null,confirm:null,confirmAt:0,openHist:null};
 const cur=()=>ST.cur[ST.who];
 const hist=()=>ST.hist[ST.who]||[];
-const intro=()=>hist().length<INTRO;
-const setsFor=id=>intro()?Math.min(EX[id].sets,2):EX[id].sets;
+const pos=()=>ST.pos[ST.who];
+const month=()=>MONTHS[pos().m];
+const week=()=>Math.min(4,Math.floor(pos().n/2)+1);
 const loadTxt=(e,w)=>e.load==='band'?'Goma elástica':e.load===null?'Peso corporal':(!(+w>0)?'Sin peso':num(w)+' kg'+(e.load==='hand'?' por mano':''));
-const repsTxt=e=>e.reps[0]+'–'+e.reps[1]+(e.unit==='s'?' s':'')+(e.side?' por '+e.side:'');
+const repsTxt=(e,r)=>r[0]+'–'+r[1]+(e.unit==='s'?' s':'')+(e.side?' por '+e.side:'');
+const unitW=e=>e.unit==='s'?' segundos':' repeticiones';
 
-/* what to do today, from the last time this person did the exercise:
-   every set at the top of the range -> go up by the smallest step and return to the low number; otherwise same weight, one more rep */
-function plan(id){
-  const e=EX[id], h=hist(); let last=null;
-  for(let i=h.length-1;i>=0&&!last;i--){const s=h[i].sets&&h[i].sets[id]; if(s&&s.length) last=s}
-  if(!last) return {w:e.start?e.start[ST.who]:null,r:e.reps[0],first:true};
-  const w=Math.max.apply(null,last.map(x=>+x.w||0)), low=Math.min.apply(null,last.map(x=>+x.r||0)), top=low>=e.reps[1];
-  if(top&&(e.load==='kg'||e.load==='hand')) return {w:w>0?w+e.step:(e.first?e.first[ST.who]:e.step),r:e.reps[0],up:true,lastW:w};
-  return {w,r:Math.min(e.reps[1],Math.max(e.reps[0],low+(top?0:1))),lastW:w,top};
+/* what to do today, from the last time this person did the exercise at normal speed:
+   every set at the top of the range -> go up and return to the low number · far below the range (a heavy month just ended) -> one step down
+   otherwise the same weight and one more repetition. In the fast month the weight is one step under the usual one and stays there. */
+function plan(id,sch){
+  const e=EX[id], r=repsFor(id,sch), h=hist(), fast=lightIn(id,sch); let last=null;
+  for(let i=h.length-1;i>=0&&!last;i--){const s=h[i].sets&&h[i].sets[id]; if(s&&s.length&&!(h[i].light||[]).includes(id)) last=s}
+  if(!last){const w=e.start?e.start[ST.who]:null; return {w:fast&&w>0?Math.max(e.min||0,w-e.step):w,r:fast?r[1]:r[0],first:true,fast}}
+  const w=Math.max.apply(null,last.map(x=>+x.w||0)), low=Math.min.apply(null,last.map(x=>+x.r||0));
+  if(fast) return {w:w>0?Math.max(e.min||0,w-e.step):w,r:r[1],fast:true,lastW:w};
+  if(low>=r[1]&&weighted(e)){const steps=e.step>=5?1+(low-r[1]>=6?1:0):Math.min(3,1+Math.floor((low-r[1])/3));
+    let nw=w>0?w+steps*e.step:(e.first?e.first[ST.who]:e.step);
+    if(e.max&&nw>e.max){ if(w>=e.max) return {w:e.max,r:r[1],lastW:w,atMax:true}; nw=e.max }
+    return {w:nw,r:r[0],up:true,lastW:w}}
+  if(low<r[0]-1&&weighted(e)&&w>0&&w-e.step>=(e.min||0)&&w-e.step>0) return {w:w-e.step,r:r[0],down:true,lastW:w};
+  return {w,r:Math.min(r[1],Math.max(r[0],low+(low>=r[1]?0:1))),lastW:w,top:low>=r[1]};
 }
-function advice(id,pl){
-  const e=EX[id];
-  if(pl.first) return (e.load==='kg'||e.load==='hand')?'Peso para empezar. Al acabar la serie deberías poder hacer 2 o 3 repeticiones más. Si te sobran muchas más, sube; si la última sale torcida, baja.':'Empieza por el número bajo y ve sumando.';
-  if(pl.up) return 'La última vez completaste todas las series con '+loadTxt(e,pl.lastW).toLowerCase()+'. Hoy sube a '+loadTxt(e,pl.w).toLowerCase()+' y vuelve a '+e.reps[0]+(e.unit==='s'?' segundos':' repeticiones')+'.';
+function advice(id,pl,r){
+  const e=EX[id], L=w=>loadTxt(e,w).toLowerCase();
+  if(pl.fast) return 'Mes rápido: '+L(pl.w)+', menos de lo habitual. Sube en 1 segundo y baja en 3. Te tienen que sobrar 4 o 5 repeticiones. No subas el peso.';
+  if(pl.first) return weighted(e)?'Peso para empezar. Al acabar la serie deberías poder hacer 2 o 3 repeticiones más. Si te sobran muchas más, sube; si la última sale torcida, baja.':'Empieza por el número bajo y ve sumando.';
+  if(pl.atMax) return 'Ya usas todo el peso que hay ('+L(pl.w)+'). Para que siga costando, baja en 5 segundos en cada repetición'+(id==='prensa'?', o haz la prensa con una sola pierna y la mitad de peso.':'.');
+  if(pl.up) return 'La última vez lo hiciste con '+L(pl.lastW)+'. Hoy sube a '+L(pl.w)+' y haz '+r[0]+unitW(e)+'.';
+  if(pl.down) return 'Este mes tocan más repeticiones: baja de '+L(pl.lastW)+' a '+L(pl.w)+' y haz '+r[0]+unitW(e)+'.';
   if(pl.top) return e.harder||'Ya llegas al máximo. Hazlo más despacio.';
-  return 'Mismo peso que la última vez. Intenta llegar a '+pl.r+(e.unit==='s'?' segundos':' repeticiones')+' en cada serie.';
+  return 'Mismo peso que la última vez. Intenta llegar a '+pl.r+unitW(e)+' en cada serie.';
 }
-/* the lighter try-out set: about half the weight, never below what the machine or the empty bar allows; 0 = no separate try-out set */
-['pmr','puente'].forEach(id=>{EX[id].min=10}); Object.keys(EX).forEach(id=>{ if(EX[id].step===6) EX[id].min=6 });
-const warmW=(e,w)=>{ if(!(e.load==='kg'||e.load==='hand')||!(+w>0)) return 0; const v=Math.max(e.min||0,Math.floor(w/2/e.step)*e.step); return v>0&&v<+w?v:0 };
+const warmW=(e,w)=>{ if(!weighted(e)||!(+w>0)) return 0; const v=Math.max(e.min||0,Math.floor(w/2/e.step)*e.step); return v>0&&v<+w?v:0 };
 
 /* the order sets are done in: inside a block, one set of each exercise in turn */
-function order(c){const out=[]; DAYS[c.day].blocks.forEach((b,bi)=>{const n=Math.max.apply(null,b.ex.map(id=>c.sets[id].length));
+function order(c){const out=[]; c.blocks.forEach((b,bi)=>{const n=Math.max.apply(null,b.ex.map(id=>c.sets[id].length));
   for(let r=0;r<n;r++) b.ex.forEach(id=>{ if(r<c.sets[id].length) out.push({id,i:r,bi}) })}); return out}
 const nextOf=c=>order(c).find(x=>!c.sets[x.id][x.i].done)||null;
 const counts=c=>{let d=0,t=0; Object.keys(c.sets).forEach(id=>c.sets[id].forEach(s=>{t++; if(s.done)d++})); return {d,t}};
@@ -739,80 +862,118 @@ function tick(){
   $('now-clock').hidden=!rest; $('now-add').hidden=!rest||go; $('now-skip').hidden=!rest; $('now-barwrap').hidden=!rest||go;
   if(rest){$('now-clock').textContent=go?'YA':fmtClock(left);$('now-skip').textContent=go?'Vale':'Saltar';$('now-bar').style.width=Math.round(100*(1-Math.max(0,left)/rest.total))+'%'}
   let top, name='';
-  if(c){const n=nextOf(c), k=counts(c); name=n?codeOf(c.day,n.id)+' · '+EX[n.id].name+' · serie '+(n.i+1):'Todo hecho. Termina la sesión abajo.'; top='Ahora · '+k.d+' de '+k.t+' series hechas'}
+  if(c){const n=nextOf(c), k=counts(c); name=n?codeOf(c.blocks,n.id)+' · '+EX[n.id].name+' · serie '+(n.i+1):'Series hechas. Faltan los estiramientos.'; top='Ahora · '+k.d+' de '+k.t+' series hechas'}
   if(rest) top=go?(rest.doneLabel||'Descanso terminado · te toca'):(rest.label||'Descansa · después');
-  $('now-top').textContent=top||''; $('now-name').textContent=name;
+  $('now-top').textContent=top||''; $('now-name').textContent=rest&&rest.name?rest.name:name;
 }
 setInterval(tick,250);
 async function keepAwake(){try{ if(navigator.wakeLock&&!wake){wake=await navigator.wakeLock.request('screen');wake.addEventListener('release',()=>wake=null)} }catch(e){} }
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden){tick(); if(ui.view==='sesion'&&cur()) keepAwake()} });
 let toastT=null;
-function toast(msg){const t=$('toast');t.textContent=msg;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{t.hidden=true},3200)}
+function toast(msg){const t=$('toast');t.textContent=msg;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{t.hidden=true},3600)}
 
 /* ============ Pantallas ============ */
-function demoBlock(id){
+const figBlock=(anim,label)=>anim&&ANIMS[anim]?`<div class="fig" data-anim="${esc(anim)}" role="img" aria-label="Figura en 3D: ${esc(label)}"></div>
+    <div class="row" style="justify-content:center"><button class="chip" data-act="view" data-v="0">De lado</button><button class="chip" data-act="view" data-v="90">De frente</button>${buildSeq(ANIMS[anim]).length?'<button class="chip" id="pause-btn" data-act="pause">Pausa</button>':''}</div>
+    <p class="small muted" style="text-align:center">También puedes girar la figura arrastrándola con el dedo.</p>`:'';
+const feelBlock=(p,s,txt)=>`<div class="feel">${mapa(p,s)}<div class="stack tight"><p>${esc(txt)}</p>
+     <p class="small"><span class="key" style="background:var(--hot)"></span>Trabaja sobre todo${s.length?'<br><span class="key" style="background:var(--warm)"></span>También ayuda':''}</p></div></div>`;
+function demoBlock(id,fast){
   const e=EX[id], q=encodeURIComponent(e.video||e.name+' técnica');
-  let h='<div class="demo">';
-  if(e.anim&&ANIMS[e.anim]) h+=`<div class="fig" data-anim="${esc(e.anim)}" role="img" aria-label="Figura en 3D haciendo ${esc(e.name)}"></div>
-    <div class="row" style="justify-content:center"><button class="chip" data-act="view" data-v="0">De lado</button><button class="chip" data-act="view" data-v="90">De frente</button><button class="chip" id="pause-btn" data-act="pause">Pausa</button></div>
-    <p class="small muted" style="text-align:center">También puedes girar la figura arrastrándola con el dedo.</p>`;
-  h+=`<div class="stack tight"><h3>Cómo se hace</h3><ol>${e.how.map(x=>`<li>${esc(x)}</li>`).join('')}</ol><p class="small muted">Ritmo: ${esc(e.tempo)} Suelta el aire al hacer la fuerza.</p></div>`;
-  h+=`<div class="stack tight"><h3>Dónde debes notarlo</h3><div class="feel">${mapa(e.p,e.s)}<div class="stack tight"><p>${esc(e.feel)}</p>
-     <p class="small"><span class="key" style="background:var(--hot)"></span>Trabaja sobre todo${e.s.length?'<br><span class="key" style="background:var(--warm)"></span>También ayuda':''}</p></div></div>
-     <p class="small">${esc(e.avoid)}</p></div>`;
+  let h='<div class="demo">'+figBlock(e.anim,e.name);
+  h+=`<div class="stack tight"><h3>Cómo se hace</h3><ol>${e.how.map(x=>`<li>${esc(x)}</li>`).join('')}</ol><p class="small muted">Ritmo: ${esc(fast?'Este mes, sube rápido (1 segundo) y baja lento (3 segundos).':e.tempo)} Suelta el aire al hacer la fuerza.</p></div>`;
+  h+=`<div class="stack tight"><h3>Dónde debes notarlo</h3>${feelBlock(e.p,e.s,e.feel)}<p class="small">${esc(e.avoid)}</p></div>`;
   h+=`<div class="stack tight"><h3>Errores típicos</h3><ul>${e.errs.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`;
   if(e.harder) h+=`<p class="small"><b>Para avanzar:</b> ${esc(e.harder)}</p>`;
   h+=`<p class="small"><a href="https://www.youtube.com/results?search_query=${q}" target="_blank" rel="noopener">Buscar un vídeo real de este ejercicio en YouTube</a></p></div>`;
   return h;
 }
+const monthLine=p=>`Mes ${p.m+1} de ${MONTHS.length}${p.y>1?' · año '+p.y:''}`;
+function monthCard(){
+  const p=pos(), m=month(), s=SCH[m.sch], wk=week();
+  return `<section class="card stack"><div class="row"><div class="grow"><div class="eyebrow">${monthLine(p)} · semana ${wk} de 4</div><h2>${esc(m.name)}</h2></div><span class="pill">${esc(s.vol)}</span></div>
+   <p><b>Este mes:</b> ${esc(s.what)}</p><p><b>El peso:</b> ${esc(s.peso)}</p>
+   ${wk===1&&m.sch!=='aprender'?'<p class="small note">Primera semana del mes: una serie menos en cada ejercicio, para entrar con calma.</p>':''}
+   <p class="small muted">Llevas ${p.n} de ${PER_MONTH} sesiones de este mes. <button class="linkbtn" data-act="tab" data-v="plan">Ver el plan del año</button></p></section>`;
+}
 function dayCard(k,rec){
-  const d=DAYS[k], h=hist(), last=h.slice().reverse().find(s=>s.day===k), c=cur(), on=c&&c.day===k;
-  let s=`<section class="card stack${rec?' next':''}"><div class="row"><div class="grow"><h2>${d.title}</h2><span class="muted">${esc(d.sub)}</span></div>${rec&&!on?'<span class="pill">Te toca</span>':''}${on?'<span class="pill ok">En marcha</span>':''}</div>
-   <ul class="daylist">${d.blocks.map(b=>b.ex.map(id=>`<li><b>${codeOf(k,id)}</b><span>${esc(EX[id].name)}${b.opt?' <span class="muted small">(si sobra tiempo)</span>':''}</span></li>`).join('')).join('')}</ul>
-   <p class="small muted">Unos ${d.mins} minutos con el calentamiento.${last?' Última vez: '+esc(fmtDate(last.end))+'.':''}</p>`;
-  s+=on?`<button class="btn-primary btn-wide" data-act="resume">Seguir con el ${d.title}</button>`:`<button class="${rec?'btn-primary ':''}btn-wide" data-act="start" data-v="${k}">Empezar el ${d.title}</button>`;
+  const d=QEX[month().q][k], meta=DAYMETA[k], h=hist(), last=h.slice().reverse().find(s=>s.day===k), c=cur(), on=c&&c.day===k;
+  let s=`<section class="card stack${rec?' next':''}"><div class="row"><div class="grow"><h2>${meta.title}</h2><span class="muted">${esc(on?c.sub:d.sub)}</span></div>${rec&&!on?'<span class="pill">Te toca</span>':''}${on?'<span class="pill ok">En marcha</span>':''}</div>
+   <ul class="daylist">${(on?c.blocks:d.blocks).map(b=>b.ex.map(id=>`<li><b>${codeOf(on?c.blocks:d.blocks,id)}</b><span>${esc(EX[id].name)}${b.opt?' <span class="muted small">(si sobra tiempo)</span>':''}</span></li>`).join('')).join('')}</ul>
+   <p class="small muted">Entre 45 y 55 minutos con el calentamiento y los estiramientos.${last?' Última vez: '+esc(fmtDate(last.end))+'.':''}</p>`;
+  s+=on?`<button class="btn-primary btn-wide" data-act="resume">Seguir con el ${meta.title}</button>`:`<button class="${rec?'btn-primary ':''}btn-wide" data-act="start" data-v="${k}">Empezar el ${meta.title}</button>`;
   return s+'</section>';
 }
 function viewEntrenar(){
   const h=hist(), last=h[h.length-1], c=cur(), rec=c?c.day:(last&&last.day==='A'?'B':'A'), other=rec==='A'?'B':'A';
   let s=`<header class="stack tight"><div class="eyebrow">Fuerza en casa · 2 días por semana</div><h1>Gimnasio en Casa</h1></header>
    <section class="stack tight"><p class="muted">¿Quién entrena?</p><div class="seg" role="group" aria-label="Quién entrena">${Object.keys(PEOPLE).map(k=>`<button data-act="who" data-v="${k}" aria-pressed="${ST.who===k}">${PEOPLE[k]}</button>`).join('')}</div></section>`;
-  if(intro()) s+=`<p class="note"><b>Sesiones de aprendizaje (${h.length+1} de ${INTRO}).</b> Dos series por ejercicio y pesos suaves. El objetivo ahora es aprender el gesto, no cansarse.</p>`;
-  s+=dayCard(rec,true)+dayCard(other,false);
+  s+=monthCard()+dayCard(rec,true)+dayCard(other,false);
   s+=`<p class="small muted">Deja al menos dos días entre una sesión y la siguiente, por ejemplo lunes y jueves. Los pesos y lo que apuntas se guardan solo en este móvil, por separado para ${PEOPLE.papa} y ${PEOPLE.mama}.</p>`;
   if(!saveOk) s+=`<p class="small" style="color:var(--danger)">Este navegador no deja guardar datos, así que no se recordará lo que apuntes.</p>`;
   return s;
 }
-function exCard(c,id,bi){
-  const e=EX[id], sets=c.sets[id], pl=c.plan[id]||{}, n=nextOf(c), open=ui.demo===id, weighted=e.load==='kg'||e.load==='hand', ww=warmW(e,sets[0].w), tip=e.tip&&e.tip[c.who];
-  let h=`<section class="card ex" id="ex-${id}"><div class="ex-head"><span class="code">${codeOf(c.day,id)}</span><div class="grow"><h3>${esc(e.name)}</h3><span class="small muted">${esc(e.where)}</span></div></div>
-   <div class="row"><span class="target">${sets.length} × ${esc(repsTxt(e))}</span><span class="grow"></span><span class="pill">${esc(loadTxt(e,sets[0].w))}</span></div>
-   <p class="small">${esc(advice(id,pl))}</p>`;
+function exCard(c,id){
+  const e=EX[id], sets=c.sets[id], pl=c.plan[id]||{}, r=c.rng[id], n=nextOf(c), open=ui.demo===id, wt=weighted(e), ww=warmW(e,sets[0].w), tip=e.tip&&e.tip[c.who], fast=(c.light||[]).includes(id);
+  let h=`<section class="card ex" id="ex-${id}"><div class="ex-head"><span class="code">${codeOf(c.blocks,id)}</span><div class="grow"><h3>${esc(e.name)}</h3><span class="small muted">${esc(e.where)}</span></div></div>
+   <div class="row"><span class="target">${sets.length} × ${esc(repsTxt(e,r))}</span><span class="grow"></span><span class="pill">${esc(loadTxt(e,sets[0].w))}</span></div>
+   <p class="small">${esc(advice(id,pl,r))}</p>`;
   if(tip) h+=`<p class="small note me"><b>Para ${PEOPLE[c.who]}:</b> ${esc(tip)}</p>`;
   h+=`<button data-act="demo" data-id="${id}" aria-expanded="${open}">${open?'Ocultar la explicación':'Ver cómo se hace y dónde notarlo'}</button>`;
-  if(open) h+=demoBlock(id);
+  if(open) h+=demoBlock(id,fast);
   if(ww>0) h+=`<label class="check small"><input type="checkbox" id="warm-${id}" data-warm="${id}" ${c.warm[id]?'checked':''}><span><b>Serie de prueba:</b> 8 repeticiones con ${num(ww)} kg${e.load==='hand'?' por mano':''}, sin cansarte. No cuenta.</span></label>`;
-  else if(!weighted||!(+sets[0].w>0)) h+=`<p class="small muted">Las dos primeras repeticiones, más despacio: sirven de calentamiento.</p>`;
-  h+=`<div class="sets"><div class="set${weighted?'':' nw'}"><span></span>${weighted?`<span class="set-h">kg${e.load==='hand'?' por mano':''}</span>`:''}<span class="set-h">${e.unit==='s'?'segundos':'repeticiones'}</span><span></span></div>`;
+  else h+=`<p class="small muted">Las dos primeras repeticiones, más despacio: sirven de calentamiento.</p>`;
+  h+=`<div class="sets"><div class="set${wt?'':' nw'}"><span></span>${wt?`<span class="set-h">kg${e.load==='hand'?' por mano':''}</span>`:''}<span class="set-h">${e.unit==='s'?'segundos':'repeticiones'}</span><span></span></div>`;
   sets.forEach((st,i)=>{const now=n&&n.id===id&&n.i===i;
-    h+=`<div class="set${weighted?'':' nw'}${st.done?' done':''}${now?' now':''}"><span class="i">${i+1}</span>
-     ${weighted?`<input id="w-${id}-${i}" type="number" inputmode="decimal" step="0.5" min="0" value="${esc(st.w)}" data-ex="${id}" data-i="${i}" data-f="w" aria-label="Kilos, serie ${i+1}">`:''}
+    h+=`<div class="set${wt?'':' nw'}${st.done?' done':''}${now?' now':''}"><span class="i">${i+1}</span>
+     ${wt?`<input id="w-${id}-${i}" type="number" inputmode="decimal" step="0.5" min="0" value="${esc(st.w)}" data-ex="${id}" data-i="${i}" data-f="w" aria-label="Kilos, serie ${i+1}">`:''}
      <input id="r-${id}-${i}" type="number" inputmode="numeric" step="1" min="0" value="${esc(st.r)}" data-ex="${id}" data-i="${i}" data-f="r" aria-label="${e.unit==='s'?'Segundos':'Repeticiones'}, serie ${i+1}">
      <button data-act="done" data-id="${id}" data-i="${i}" aria-pressed="${!!st.done}">${st.done?'Hecha':'Marcar'}</button></div>`});
   return h+'</div></section>';
 }
+function stretchCard(c){
+  let h=`<div class="block"><div class="block-h"><h2>Estiramientos · 5 minutos</h2><p class="small muted">Con el cuerpo caliente. Mantén cada uno 30 segundos, con tensión suave: sin dolor y sin rebotes. Respira despacio.</p></div><section class="card stack">`;
+  STRETCH.forEach((x,i)=>{const open=ui.demo==='st-'+x.id, tip=x.tip&&x.tip[c.who];
+    h+=`<div class="stack tight" id="ex-st-${x.id}"${i?' style="border-top:1px solid var(--line);padding-top:12px"':''}><div class="row"><div class="grow"><b>${esc(x.name)}</b><br><span class="small muted">30 segundos${x.both?' por lado':''}</span></div><button class="chip" data-act="stretch" data-id="${x.id}">Reloj 30 s</button></div>
+     <p class="small">${esc(x.how)}</p>${tip?`<p class="small note me"><b>Para ${PEOPLE[c.who]}:</b> ${esc(tip)}</p>`:''}
+     <button class="linkbtn small" style="align-self:flex-start" data-act="demo" data-id="st-${x.id}" aria-expanded="${open}">${open?'Ocultar la figura':'Ver la postura y dónde se nota'}</button>
+     ${open?`<div class="demo">${figBlock(x.anim,x.name)}${feelBlock(x.p,x.s,'Tensión suave en la zona marcada.')}</div>`:''}</div>`});
+  return h+`<label class="check"><input type="checkbox" id="stretch-ok" data-stretch="1" ${c.stretch?'checked':''}><span>Estiramientos hechos</span></label></section></div>`;
+}
 function viewSesion(){
-  const c=cur(), d=DAYS[c.day], k=counts(c);
-  let h=`<header class="stack tight"><button class="linkbtn" style="align-self:flex-start" data-act="tab" data-v="entrenar">‹ Volver al inicio</button><div class="eyebrow">${PEOPLE[c.who]} · ${esc(fmtDate(c.at))}</div><h1>${d.title}</h1><p class="muted">${esc(d.sub)}</p></header>`;
-  h+=`<section class="card stack"><h2>Calentamiento · 5 minutos</h2><p>Cinco minutos de ${d.cardio} a ritmo suave: tienes que poder hablar sin ahogarte. No hace falta estirar antes.</p>
+  const c=cur(), meta=DAYMETA[c.day], k=counts(c), m=MONTHS[c.m]||month();
+  let h=`<header class="stack tight"><button class="linkbtn" style="align-self:flex-start" data-act="tab" data-v="entrenar">‹ Volver al inicio</button><div class="eyebrow">${PEOPLE[c.who]} · ${esc(fmtDate(c.at))}</div><h1>${meta.title}</h1><p class="muted">${esc(c.sub)}</p>
+   <p class="small"><b>Mes ${c.m+1}: ${esc(m.name)}.</b> ${esc(SCH[c.sch].what)}${c.week===1&&c.sch!=='aprender'?' Primera semana: una serie menos.':''}</p></header>`;
+  h+=`<section class="card stack"><h2>Calentamiento · 5 minutos</h2><p>Cinco minutos de ${meta.cardio} a ritmo suave: tienes que poder hablar sin ahogarte. Los estiramientos van al final.</p>
    <div class="row"><button class="grow" data-act="cardio">Poner el reloj de 5 minutos</button></div>
    <label class="check"><input type="checkbox" id="cardio-ok" data-cardio="1" ${c.cardio?'checked':''}><span>Calentamiento hecho</span></label></section>`;
-  d.blocks.forEach((b,bi)=>{const n=Math.max.apply(null,b.ex.map(id=>c.sets[id].length)), two=b.ex.length>1;
-    h+=`<div class="block"><div class="block-h"><h2>${two?'Superserie '+(bi+1):(b.opt?'Para terminar':'Bloque '+(bi+1))}${b.opt?' <span class="pill">Si sobra tiempo</span>':''}</h2>
-     <p class="small muted">${two?`Una serie de ${codeOf(c.day,b.ex[0])}, unos ${SWAP} segundos para cambiar, una serie de ${codeOf(c.day,b.ex[1])} y ${REST} segundos de descanso. Así ${n} vueltas. Mientras haces un ejercicio descansan los músculos del otro.`:`${n} series con ${REST} segundos de descanso entre ellas.`}</p></div>`;
-    b.ex.forEach(id=>{h+=exCard(c,id,bi)}); h+='</div>'});
+  c.blocks.forEach((b,bi)=>{const n=Math.max.apply(null,b.ex.map(id=>c.sets[id].length)), two=b.ex.length>1;
+    h+=`<div class="block"><div class="block-h"><h2>${two?'Superserie '+(bi+1):'Para terminar'}${b.opt?' <span class="pill">Si sobra tiempo</span>':''}</h2>
+     <p class="small muted">${two?`Una serie de ${codeOf(c.blocks,b.ex[0])}, unos ${SWAP} segundos para cambiar, una serie de ${codeOf(c.blocks,b.ex[1])} y ${REST} segundos de descanso. Así ${n} vueltas. Mientras haces un ejercicio descansan los músculos del otro.`:`${n} series con ${REST} segundos de descanso entre ellas.`}</p></div>`;
+    b.ex.forEach(id=>{h+=exCard(c,id)}); h+='</div>'});
+  h+=stretchCard(c);
   h+=`<section class="stack"><button class="btn-primary btn-wide" data-act="finish">${k.d<k.t?'Guardar lo hecho y terminar':'Terminar la sesión'}</button>
    <button class="btn-quiet btn-danger btn-wide" data-act="discard">${ui.confirm==='discard'?'Pulsa otra vez para borrar esta sesión':'Descartar esta sesión'}</button></section>`;
+  return h;
+}
+function viewPlan(){
+  const p=pos();
+  let h=`<header class="stack tight"><div class="eyebrow">Doce meses · ${PEOPLE[ST.who]}</div><h1>Plan del año</h1></header>
+   <div class="seg" role="group" aria-label="De quién">${Object.keys(PEOPLE).map(k=>`<button data-act="who" data-v="${k}" aria-pressed="${ST.who===k}">${PEOPLE[k]}</button>`).join('')}</div>
+   <section class="card stack"><p>Cada mes son <b>8 sesiones</b> (4 semanas). El plan avanza con las sesiones que hacéis, no con el calendario: si una semana no se puede, no se pierde nada.</p>
+    <p>Los ejercicios grandes se mantienen todo el año. Cada mes cambian las series, las repeticiones y el peso; cada tres meses cambian algunos ejercicios.</p>
+    <p class="small muted">Tras un parón de más de dos semanas, repetid el mes y empezad con un escalón menos de peso.</p></section>`;
+  [0,1,2,3].forEach(q=>{
+    h+=`<section class="stack"><h2>Meses ${q*3+1} a ${q*3+3}</h2><p class="small muted">Día A: ${esc(QEX[q].A.blocks.map(b=>b.ex.map(id=>EX[id].name).join(' + ')).join(' · '))}.<br>Día B: ${esc(QEX[q].B.blocks.map(b=>b.ex.map(id=>EX[id].name).join(' + ')).join(' · '))}.</p>`;
+    MONTHS.forEach((m,i)=>{ if(m.q!==q) return; const now=i===p.m, s=SCH[m.sch];
+      h+=`<div class="card stack tight${now?' next':''}"><div class="row"><div class="grow"><b>Mes ${i+1} · ${esc(m.name)}</b></div>${now?`<span class="pill ok">Estáis aquí · ${p.n}/${PER_MONTH}</span>`:`<span class="pill">${esc(s.vol)}</span>`}</div>
+       <p class="small">${esc(s.what)}</p><p class="small muted">${esc(s.peso)}</p></div>`});
+    h+='</section>'});
+  h+=`<section class="card stack"><h2>Mover el plan</h2><p class="small muted">Por si hay un parón, o si un mes se queda corto o largo. Solo cambia el plan de ${PEOPLE[ST.who]}; el historial no se toca.</p>
+   <button data-act="plan-move" data-v="0">${ui.confirm==='plan-0'?'Pulsa otra vez para repetir el mes':'Repetir este mes desde el principio'}</button>
+   <button data-act="plan-move" data-v="1">${ui.confirm==='plan-1'?'Pulsa otra vez para pasar de mes':'Pasar al mes siguiente'}</button>
+   <button data-act="plan-move" data-v="-1" ${p.m===0?'disabled':''}>${ui.confirm==='plan--1'?'Pulsa otra vez para volver':'Volver al mes anterior'}</button>
+   <p class="small muted">Después del mes 12 el plan vuelve al mes 4 con los pesos que tengáis entonces.</p></section>`;
   return h;
 }
 function viewGuia(){
@@ -820,31 +981,36 @@ function viewGuia(){
   <section class="card stack"><h2>Las reglas, en corto</h2><ol>
    <li><b>Dos días por semana</b>, con al menos dos días entre uno y otro. Un día toca el A y el siguiente el B.</li>
    <li><b>El peso correcto</b> es el que te deja terminar la serie pudiendo hacer 2 o 3 repeticiones más con buena técnica. No hace falta llegar al límite.</li>
-   <li><b>Cuándo subir:</b> cuando todas las series lleguen al número alto de repeticiones, la aplicación te propone subir lo mínimo y volver al número bajo. La máquina sube de 6 en 6 kg, que es mucho: por eso primero se suman repeticiones.</li>
+   <li><b>Cuándo subir:</b> cuando todas las series lleguen al número alto de repeticiones, la aplicación propone subir lo mínimo y volver al número bajo. La máquina sube de 6 en 6 kg, que es mucho: por eso primero se suman repeticiones.</li>
    <li><b>Despacio al volver.</b> La parte en la que el peso baja dura unos 3 segundos. Sin tirones ni rebotes.</li>
    <li><b>Respira.</b> Suelta el aire al hacer la fuerza y cógelo al volver. No aguantes la respiración.</li>
    <li><b>Descansos cortos.</b> Unos 30 segundos al cambiar de ejercicio y 60 al acabar la vuelta. El reloj de abajo avisa con un pitido.</li></ol></section>
   <section class="card stack"><h2>Esfuerzo sí, dolor no</h2>
-   <p>Notar que el músculo quema o se cansa es lo normal. Las agujetas uno o dos días después también, sobre todo las primeras semanas.</p>
+   <p>Notar que el músculo quema o se cansa es lo normal. Las agujetas uno o dos días después también, sobre todo las primeras semanas y cada vez que cambian los ejercicios.</p>
    <p><b>Para y descansa</b> si notas un pinchazo o dolor agudo en una articulación, mareo, dolor u opresión en el pecho, o falta de aire que no se pasa.</p>
    <p class="small muted">Si alguno tiene la tensión alta sin controlar, un problema de corazón, una operación reciente o una lesión, conviene comentarlo con el médico antes de empezar.</p></section>
   <section class="card stack"><h2>Cómo es cada sesión</h2><ol>
    <li><b>5 minutos</b> de elíptica o de remo, suave.</li>
-   <li><b>Tres superseries:</b> dos ejercicios de músculos distintos, uno detrás de otro. La primera vez de cada ejercicio, una serie de prueba con la mitad de peso.</li>
-   <li><b>Un ejercicio final</b> si sobra tiempo.</li></ol>
-   <p class="small muted">Las cuatro primeras sesiones de cada uno son de aprendizaje: dos series por ejercicio. Después pasan a tres.</p></section>
+   <li><b>Tres superseries:</b> dos ejercicios de músculos distintos, uno detrás de otro. Antes de la primera serie de cada ejercicio, una serie de prueba con la mitad de peso.</li>
+   <li><b>Un bloque final</b> si sobra tiempo.</li>
+   <li><b>5 minutos de estiramientos</b>, 30 segundos cada uno.</li></ol></section>
   <section class="card stack"><h2>Los pesos para empezar</h2>
    <p class="small">Son un punto de partida prudente, no una medida. Ajustadlos el primer día con la regla de las 2 o 3 repeticiones de sobra.</p>
    <div class="tablewrap"><table><tr><th>Ejercicio</th><th>${PEOPLE.papa}</th><th>${PEOPLE.mama}</th></tr>
-   ${Object.keys(EX).filter(id=>EX[id].start).map(id=>{const e=EX[id];return `<tr><td>${esc(e.name)}</td><td>${esc(loadTxt(e,e.start.papa))}</td><td>${esc(loadTxt(e,e.start.mama))}</td></tr>`}).join('')}</table></div>
-   <p class="small muted">Si la multigym no trae asiento de prensa, haced la sentadilla al banco también el día A.</p></section>
+   ${Object.keys(EX).filter(id=>EX[id].start).map(id=>{const e=EX[id];return `<tr><td>${esc(e.name)}</td><td>${esc(loadTxt(e,e.start.papa))}</td><td>${esc(loadTxt(e,e.start.mama))}</td></tr>`}).join('')}</table></div></section>
   <section class="card stack"><h2>Por qué está hecha así</h2>
    <p><b>Dos días bastan para empezar.</b> La OMS recomienda a los adultos ejercicios de fuerza de todos los grandes grupos musculares dos o más días por semana [1]. La guía de la asociación americana de fuerza para mayores va en la misma línea: dos o tres días, dos o tres series por grupo muscular, empezando con poco peso y subiendo poco a poco, sin necesidad de llegar al fallo [2].</p>
    <p><b>Pocos ejercicios, pero grandes.</b> Una revisión sobre cómo entrenar con poco tiempo aconseja ejercicios que muevan varias articulaciones a la vez: como mínimo uno de empuje de piernas, uno de tirón y uno de empuje de brazos, con al menos cuatro series por semana para cada grupo muscular [3]. Cada día de esta rutina tiene los tres.</p>
    <p><b>Superseries para ahorrar tiempo.</b> Encadenar dos ejercicios reduce más o menos a la mitad la duración de la sesión sin quitar trabajo [3]. Un análisis de 19 estudios no encontró diferencias en fuerza ni en músculo frente a hacerlo de la forma clásica, aunque se siente más duro [4]. Por eso aquí se emparejan músculos distintos y se dejan repeticiones de sobra.</p>
-   <p><b>Calentamiento corto.</b> La misma revisión propone limitarlo a series suaves del propio ejercicio, y dejar los estiramientos para quien quiera ganar flexibilidad [3].</p>
-   <p><b>Máquina o peso libre.</b> Un análisis de 13 estudios no vio diferencias claras en fuerza ni en músculo entre máquinas y peso libre [5]. Para aprender, la máquina es más sencilla y segura; la barra y las mancuernas se usan donde aportan algo más.</p>
-   <p><b>La movilidad también mejora con la fuerza.</b> Entrenar fuerza con buen recorrido mejora la movilidad de forma parecida a estirar [6], y bajar el peso despacio aumenta la flexibilidad de las piernas [7]. Por eso el peso muerto rumano y la sentadilla al banco se hacen lentos y hasta donde llegue cada uno.</p>
+   <p><b>Calentamiento corto.</b> La misma revisión propone limitarlo a series suaves del propio ejercicio [3].</p>
+   <p><b>Máquina o peso libre.</b> Un análisis de 13 estudios no vio diferencias claras en fuerza ni en músculo entre máquinas y peso libre [5]. Para aprender, la máquina es más sencilla y segura.</p>
+   <p><b>La movilidad mejora con la fuerza y con estirar.</b> Entrenar fuerza con buen recorrido mejora la movilidad de forma parecida a estirar [6], y bajar el peso despacio aumenta la flexibilidad de las piernas [7]. Los estiramientos del final suman: se recomiendan al menos dos días por semana, y en personas mayores mantener cada uno entre 30 y 60 segundos [13].</p></section>
+  <section class="card stack"><h2>Por qué el plan cambia cada mes</h2>
+   <p><b>Lo que más cuenta es subir poco a poco y no dejarlo.</b> En un estudio de 8 semanas, progresar añadiendo repeticiones funcionó igual de bien que progresar añadiendo peso [8]. Y un análisis de estudios con mayores sanos apunta a que los programas largos, de alrededor de un año, son los que más fuerza dan [12].</p>
+   <p><b>La forma exacta de organizarlo importa poco al principio.</b> En personas mayores que empezaban, 22 semanas de entrenamiento siempre igual, por bloques o cambiando cada día dieron las mismas mejoras de fuerza, función y salud [9]. Aquí los cambios de cada mes sirven para que no aburra, para que las articulaciones descansen del peso alto y para tener siempre un objetivo claro.</p>
+   <p><b>Cambiar ejercicios, pero con orden.</b> Variar algunos ejercicios de forma planificada ayuda; cambiarlos mucho y al azar puede frenar el progreso [10]. Por eso los grandes se mantienen todo el año y solo rotan los pequeños cada tres meses.</p>
+   <p><b>Meses pesados y meses ligeros.</b> El peso alto es el que más fuerza da, pero el músculo crece parecido con pesos ligeros si el esfuerzo es suficiente [11]. Alternar unos y otros reparte la carga sobre las articulaciones.</p>
+   <p><b>Un mes rápido.</b> La guía para mayores recomienda incluir también ejercicios en los que la subida se hace deprisa con un peso moderado [2]. Sirve además de mes de descarga.</p>
    <ol class="refs">
     <li>Bull y cols. (2020). Directrices de la OMS sobre actividad física. <i>British Journal of Sports Medicine</i>, 54(24), 1451–1462. <a href="https://doi.org/10.1136/bjsports-2020-102955" target="_blank" rel="noopener">doi.org/10.1136/bjsports-2020-102955</a></li>
     <li>Fragala y cols. (2019). Resistance training for older adults: position statement from the NSCA. <i>Journal of Strength and Conditioning Research</i>, 33(8), 2019–2052. <a href="https://doi.org/10.1519/JSC.0000000000003230" target="_blank" rel="noopener">doi.org/10.1519/JSC.0000000000003230</a></li>
@@ -853,6 +1019,12 @@ function viewGuia(){
     <li>Haugen y cols. (2023). Effect of free-weight vs. machine-based strength training on maximal strength, hypertrophy and jump performance. <i>BMC Sports Science, Medicine and Rehabilitation</i>. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10426227/" target="_blank" rel="noopener">pmc.ncbi.nlm.nih.gov/articles/PMC10426227</a></li>
     <li>Afonso y cols. (2021). Strength training versus stretching for improving range of motion: a systematic review and meta-analysis. <i>Healthcare</i>, 9(4), 427. <a href="https://pubmed.ncbi.nlm.nih.gov/33917036/" target="_blank" rel="noopener">pubmed.ncbi.nlm.nih.gov/33917036</a></li>
     <li>O'Sullivan, McAuliffe y DeBurca (2012). The effects of eccentric training on lower limb flexibility: a systematic review. <i>British Journal of Sports Medicine</i>, 46(12), 838–845. <a href="https://doi.org/10.1136/bjsports-2011-090835" target="_blank" rel="noopener">doi.org/10.1136/bjsports-2011-090835</a></li>
+    <li>Plotkin y cols. (2022). Progressive overload without progressing load? The effects of load or repetition progression on muscular adaptations. <i>PeerJ</i>, 10, e14142. <a href="https://peerj.com/articles/14142" target="_blank" rel="noopener">peerj.com/articles/14142</a></li>
+    <li>Conlon y cols. (2016). Periodization strategies in older adults: impact on physical function and health. <i>Medicine &amp; Science in Sports &amp; Exercise</i>. <a href="https://pubmed.ncbi.nlm.nih.gov/27434088/" target="_blank" rel="noopener">pubmed.ncbi.nlm.nih.gov/27434088</a></li>
+    <li>Kassiano y cols. (2022). Does varying resistance exercises promote superior muscle hypertrophy and strength gains? A systematic review. <i>Journal of Strength and Conditioning Research</i>. <a href="https://pubmed.ncbi.nlm.nih.gov/35438660/" target="_blank" rel="noopener">pubmed.ncbi.nlm.nih.gov/35438660</a></li>
+    <li>Schoenfeld, Grgic, Ogborn y Krieger (2017). Strength and hypertrophy adaptations between low- vs. high-load resistance training: a systematic review and meta-analysis. <i>Journal of Strength and Conditioning Research</i>. <a href="https://pubmed.ncbi.nlm.nih.gov/28834797/" target="_blank" rel="noopener">pubmed.ncbi.nlm.nih.gov/28834797</a></li>
+    <li>Borde, Hortobágyi y Granacher (2015). Dose–response relationships of resistance training in healthy old adults: a systematic review and meta-analysis. <i>Sports Medicine</i>, 45(12), 1693–1720. <a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4656698/" target="_blank" rel="noopener">ncbi.nlm.nih.gov/pmc/articles/PMC4656698</a></li>
+    <li>Garber y cols. (2011). Quantity and quality of exercise for developing and maintaining fitness in apparently healthy adults: ACSM position stand. <i>Medicine &amp; Science in Sports &amp; Exercise</i>, 43(7), 1334–1359. <a href="https://pubmed.ncbi.nlm.nih.gov/21694556/" target="_blank" rel="noopener">pubmed.ncbi.nlm.nih.gov/21694556</a></li>
    </ol>
    <p class="small muted">Esta rutina es una orientación general basada en esas guías. No sustituye el consejo de un médico o de un fisioterapeuta.</p></section>
   ${/^__/.test(APP_VERSION)?'':`<p class="small muted">Versión ${esc(APP_VERSION)}</p>`}`;
@@ -863,19 +1035,19 @@ function viewHistorial(){
    <div class="seg" role="group" aria-label="De quién">${Object.keys(PEOPLE).map(k=>`<button data-act="who" data-v="${k}" aria-pressed="${ST.who===k}">${PEOPLE[k]}</button>`).join('')}</div>`;
   if(!h.length) return s+`<section class="card stack"><p><b>Todavía no hay sesiones de ${PEOPLE[ST.who]}.</b></p><p class="muted">Cuando termines una, aparecerá aquí con la fecha, los pesos y las repeticiones de cada ejercicio.</p><button class="btn-primary" data-act="tab" data-v="entrenar">Ir a entrenar</button></section>`;
   s+=`<p class="muted">${h.length} ${h.length===1?'sesión':'sesiones'} de ${PEOPLE[ST.who]}.</p>`;
-  h.forEach(x=>{const mins=Math.max(1,Math.round((x.end-x.at)/60000)), open=ui.openHist===x.id;
-    s+=`<section class="card stack"><div class="row"><div class="grow"><b>${DAYS[x.day]?DAYS[x.day].title:esc(x.day)}</b><br><span class="small muted">${esc(fmtDate(x.end))} · ${mins} min</span></div><button class="chip" data-act="hist-open" data-id="${esc(x.id)}" aria-expanded="${open}">${open?'Cerrar':'Ver'}</button></div>`;
+  h.forEach(x=>{const mins=Math.max(1,Math.round((x.end-x.at)/60000)), open=ui.openHist===x.id, mm=MONTHS[x.m];
+    s+=`<section class="card stack"><div class="row"><div class="grow"><b>${DAYMETA[x.day]?DAYMETA[x.day].title:esc(x.day)}</b>${mm?' <span class="muted small">· mes '+(x.m+1)+', '+esc(mm.name.toLowerCase())+'</span>':''}<br><span class="small muted">${esc(fmtDate(x.end))} · ${mins} min</span></div><button class="chip" data-act="hist-open" data-id="${esc(x.id)}" aria-expanded="${open}">${open?'Cerrar':'Ver'}</button></div>`;
     if(open){s+=`<div class="tablewrap"><table>${Object.keys(x.sets).map(id=>{const e=EX[id]; if(!e) return ''; const st=x.sets[id], w=Math.max.apply(null,st.map(y=>+y.w||0));
-        return `<tr><td>${esc(e.name)}</td><td>${(e.load==='kg'||e.load==='hand')?esc(loadTxt(e,w))+'<br>':''}<span class="muted">${st.map(y=>esc(y.r)).join(', ')} ${e.unit==='s'?'s':'rep.'}</span></td></tr>`}).join('')}</table></div>
+        return `<tr><td>${esc(e.name)}</td><td>${weighted(e)?esc(loadTxt(e,w))+'<br>':''}<span class="muted">${st.map(y=>esc(y.r)).join(', ')} ${e.unit==='s'?'s':'rep.'}</span></td></tr>`}).join('')}</table></div>
        <button class="btn-quiet btn-danger" data-act="hist-del" data-id="${esc(x.id)}">${ui.confirm==='del-'+x.id?'Pulsa otra vez para borrarla':'Borrar esta sesión'}</button>`}
     s+='</section>'});
   return s;
 }
 function render(){
   const c=cur(); if(ui.view==='sesion'&&!c) ui.view='entrenar';
-  $('app').innerHTML=ui.view==='sesion'?viewSesion():ui.view==='guia'?viewGuia():ui.view==='historial'?viewHistorial():viewEntrenar();
+  $('app').innerHTML=ui.view==='sesion'?viewSesion():ui.view==='plan'?viewPlan():ui.view==='guia'?viewGuia():ui.view==='historial'?viewHistorial():viewEntrenar();
   G.host=null;
-  ['entrenar','guia','historial'].forEach(v=>{const on=v===ui.view||(v==='entrenar'&&ui.view==='sesion'), b=$('tab-'+v); if(on) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current')});
+  ['entrenar','plan','guia','historial'].forEach(v=>{const on=v===ui.view||(v==='entrenar'&&ui.view==='sesion'), b=$('tab-'+v); if(on) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current')});
   tick();
 }
 
@@ -883,43 +1055,51 @@ function render(){
 const twice=key=>{ if(ui.confirm===key&&Date.now()-ui.confirmAt<6000){ui.confirm=null;return true} ui.confirm=key;ui.confirmAt=Date.now();return false };
 const ACT={
   tab(d){ui.view=d.v;ui.confirm=null;ui.demo=null;render();window.scrollTo(0,0)},
-  who(d){ if(!PEOPLE[d.v]) return; ST.who=d.v;save();ui.confirm=null;ui.openHist=null;rest=null;render()},
+  who(d){ if(!PEOPLE[d.v]) return; ST.who=d.v;save();ui.confirm=null;ui.openHist=null;ui.demo=null;rest=null;render()},
   start(d){
-    if(!DAYS[d.v]) return; const sets={}, pl={};
-    DAYS[d.v].blocks.forEach(b=>b.ex.forEach(id=>{const p=plan(id); pl[id]=p; sets[id]=Array.from({length:setsFor(id)},()=>({w:p.w==null?'':p.w,r:p.r,done:false}))}));
-    ST.cur[ST.who]={id:'s'+Date.now().toString(36),who:ST.who,day:d.v,at:Date.now(),cardio:false,warm:{},sets,plan:pl};
+    if(!DAYMETA[d.v]) return; const p=pos(), m=month(), wk=week(), def=QEX[m.q][d.v], sets={}, pl={}, rng={}, light=[];
+    def.blocks.forEach(b=>b.ex.forEach(id=>{const q=plan(id,m.sch); pl[id]=q; rng[id]=repsFor(id,m.sch); if(lightIn(id,m.sch)) light.push(id);
+      sets[id]=Array.from({length:setsFor(id,m.sch,wk)},()=>({w:q.w==null?'':q.w,r:q.r,done:false}))}));
+    ST.cur[ST.who]={id:'s'+Date.now().toString(36),who:ST.who,day:d.v,at:Date.now(),m:p.m,sch:m.sch,week:wk,sub:def.sub,blocks:def.blocks,cardio:false,stretch:false,warm:{},sets,plan:pl,rng,light};
     save();ui.view='sesion';ui.demo=null;ui.confirm=null;keepAwake();render();window.scrollTo(0,0)
   },
   resume(){ if(cur()){ui.view='sesion';keepAwake();render();window.scrollTo(0,0)} },
   demo(d){ui.demo=ui.demo===d.id?null:d.id;render();const el=$('ex-'+d.id); if(el&&ui.demo) el.scrollIntoView({block:'start',behavior:reduceMotion?'auto':'smooth'})},
   view(d){const def=ANIMS[G.key]; if(def) G.yawOff=+d.v-(def.cam==null?30:def.cam)},
   pause(){G.paused=!G.paused;const b=$('pause-btn'); if(b) b.textContent=G.paused?'Reproducir':'Pausa'},
-  cardio(){armAudio();keepAwake();startRest(300,'Calentamiento · ritmo suave','Calentamiento hecho')},
+  cardio(){armAudio();keepAwake();startRest(300,'Calentando','Calentamiento hecho')},
+  stretch(d){const x=STRETCH.find(y=>y.id===d.id); if(!x) return; armAudio();keepAwake();startRest(30,'Estirando',x.both?'Cambia de lado, o pasa al siguiente':'Siguiente estiramiento'); rest.name=x.name; tick()},
   done(d){
     const c=cur(); if(!c||!c.sets[d.id]) return; const st=c.sets[d.id][+d.i]; if(!st) return; armAudio();
     if(st.done){st.done=false;save();render();return}
     st.done=true; save();
     const q=order(c), ix=q.findIndex(x=>x.id===d.id&&x.i===+d.i), nx=nextOf(c), follow=q[ix+1];
     if(nx){const swap=follow&&follow.bi===q[ix].bi&&follow.i===q[ix].i&&follow.id!==d.id&&nx.id===follow.id;
-      startRest(swap?SWAP:REST,swap?'Cambia de ejercicio · después':'Descansa · después')}
-    else {rest=null;toast('Todas las series hechas')}
+      startRest(swap?SWAP:REST,swap?'Cambia · después':'Descansa · después')}
+    else {rest=null;toast('Series hechas. Quedan los estiramientos.')}
     render();
   },
-  'goto-next'(){const c=cur(); if(!c) return; if(ui.view!=='sesion'){ui.view='sesion';render()} const n=nextOf(c), el=n&&$('ex-'+n.id); if(el) el.scrollIntoView({block:'start',behavior:reduceMotion?'auto':'smooth'})},
+  'goto-next'(){const c=cur(); if(!c) return; if(ui.view!=='sesion'){ui.view='sesion';render()} const n=nextOf(c), el=n?$('ex-'+n.id):$('ex-st-'+STRETCH[0].id); if(el) el.scrollIntoView({block:'start',behavior:reduceMotion?'auto':'smooth'})},
   'rest-add'(){ if(rest){rest.end+=15000;rest.total+=15;tick()} },
   'rest-skip'(){rest=null;tick()},
   finish(){
     const c=cur(); if(!c) return; const sets={};
     Object.keys(c.sets).forEach(id=>{const dn=c.sets[id].filter(s=>s.done).map(s=>({w:+s.w||0,r:+s.r||0})); if(dn.length) sets[id]=dn});
     if(!Object.keys(sets).length){toast('Marca al menos una serie como hecha, o descarta la sesión');return}
-    ST.hist[c.who].push({id:c.id,day:c.day,at:c.at,end:Date.now(),sets}); ST.cur[c.who]=null; save();
-    rest=null;ui.view='historial';ui.openHist=c.id;ui.confirm=null;render();window.scrollTo(0,0);toast('Sesión guardada. Buen trabajo.')
+    ST.hist[c.who].push({id:c.id,day:c.day,at:c.at,end:Date.now(),m:c.m,sch:c.sch,light:c.light||[],stretch:!!c.stretch,sets}); ST.cur[c.who]=null;
+    /* the plan moves on by sessions done; a session started in an earlier month does not count twice */
+    const p=ST.pos[c.who]; let msg='Sesión guardada. Buen trabajo.';
+    if(p.m===c.m){p.n++; if(p.n>=PER_MONTH){p.n=0; if(p.m>=MONTHS.length-1){p.m=LOOP_TO;p.y=(p.y||1)+1} else p.m++; msg='Mes terminado. El próximo día empieza el mes '+(p.m+1)+': '+MONTHS[p.m].name.toLowerCase()+'.'}}
+    save(); rest=null;ui.view='historial';ui.openHist=c.id;ui.confirm=null;render();window.scrollTo(0,0);toast(msg)
   },
   discard(){ if(!twice('discard')){render();return} ST.cur[ST.who]=null;save();rest=null;ui.view='entrenar';render();window.scrollTo(0,0);toast('Sesión descartada')},
   'hist-open'(d){ui.openHist=ui.openHist===d.id?null:d.id;ui.confirm=null;render()},
-  'hist-del'(d){ if(!twice('del-'+d.id)){render();return} ST.hist[ST.who]=hist().filter(x=>x.id!==d.id);save();render();toast('Sesión borrada')}
+  'hist-del'(d){ if(!twice('del-'+d.id)){render();return} ST.hist[ST.who]=hist().filter(x=>x.id!==d.id);save();render();toast('Sesión borrada')},
+  'plan-move'(d){const v=+d.v, p=pos(); if(v===-1&&p.m===0) return; if(!twice('plan-'+v)){render();return}
+    if(v===1){ if(p.m>=MONTHS.length-1){p.m=LOOP_TO;p.y=(p.y||1)+1} else p.m++ } else if(v===-1) p.m--;
+    p.n=0; save(); render(); toast('Ahora: mes '+(p.m+1)+', '+MONTHS[p.m].name.toLowerCase())}
 };
-addEventListener('click',e=>{const b=e.target.closest('[data-act]'); if(!b) return; const f=ACT[b.dataset.act]; if(f) f(b.dataset)});
+addEventListener('click',e=>{const b=e.target.closest('[data-act]'); if(!b||b.disabled) return; const f=ACT[b.dataset.act]; if(f) f(b.dataset)});
 addEventListener('input',e=>{const t=e.target, c=cur(); if(!c||!t.dataset) return;
   if(t.dataset.ex&&c.sets[t.dataset.ex]){const st=c.sets[t.dataset.ex][+t.dataset.i]; if(st){st[t.dataset.f]=t.value;
       /* a weight typed in the first set carries down to the sets not done yet */
@@ -929,6 +1109,7 @@ addEventListener('input',e=>{const t=e.target, c=cur(); if(!c||!t.dataset) retur
 addEventListener('change',e=>{const t=e.target, c=cur(); if(!c||!t.dataset) return;
   if(t.dataset.warm){c.warm[t.dataset.warm]=t.checked;save()}
   if(t.dataset.cardio){c.cardio=t.checked;save()}
+  if(t.dataset.stretch){c.stretch=t.checked;save()}
 });
 render(); requestAnimationFrame(figFrame);
 </script>

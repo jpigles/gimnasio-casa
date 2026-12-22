@@ -606,7 +606,7 @@ document.addEventListener('pointermove',e=>{if(G.drag) G.yawOff=G.drag.y0-(e.cli
 /* ============ Gimnasio en Casa: rutina, estado y pantallas ============
    The 3D figure code above this point is copied at build time from the team app (index.html in the project root).
    Everything from here down belongs to this page only. Text shown to the reader is Spanish (Spain). */
-const APP_VERSION='2026.12.21.2311';
+const APP_VERSION='2026.12.21.2317';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=v=>(+v).toLocaleString('es-ES',{maximumFractionDigits:2});
@@ -844,13 +844,21 @@ const STRETCH=[
  {id:'espalda',name:'Espalda',both:false,anim:'st_espalda',p:['dorsales'],s:['hombros','isquios'],how:'Apoya las manos en algo fijo a la altura de la cadera, como la máquina o el respaldo del banco, da unos pasos atrás y deja caer el pecho hacia el suelo con los brazos estirados y la cadera atrás.'}
 ];
 
+/* ---- figuras que solo usa esta página: flexiones con las manos en alto y de rodillas (las demás están en index.html, ver docs/3D-DEMOS.md) ---- */
+ANIMS.highpush={cam:25,cx:.6,ep:[-1,.05,.9],eq:[{k:'bench',x:[1.04,1.4],z:[-.5,.5],h:.9}],seq:[[1,1000,200],[0,750,350]],f:[
+  P(O({pel:[.45,.906,0],t:32,hR:[1.12,.99,.24],hL:[1.12,.99,-.24],tpR:.2,tpL:.2},feet(0,.185,.08))),
+  P(O({pel:[.661,.72,0],t:51,hR:[1.12,.99,.24],hL:[1.12,.99,-.24],tpR:.16,tpL:.16},feet(0,.185,.08)))]};
+ANIMS.kneepush={cam:25,cx:.65,kp:[0,-1,0],seq:[[1,1000,200],[0,750,350]],f:[
+  P(O({pel:[.872,.307,0],t:55,hR:[1.34,.06,.22],hL:[1.34,.06,-.22],tpR:3,tpL:3},feet(.1,.06,.08))),
+  P(O({pel:[.939,.157,0],t:77,hR:[1.34,.06,.22],hL:[1.34,.06,-.22],tpR:3,tpL:3},feet(.1,.06,.08)))]};
+
 /* ---- versiones: de más fácil a más difícil, para los ejercicios sin peso y los estiramientos ----
    def = the version a person starts on · anim = a different figure for that version (otherwise the exercise's own figure is shown) */
 const LV={
  flexiones:{def:1,list:[
-  {n:'Apoyo alto',t:'Manos en un apoyo firme a la altura de la cintura, como una encimera. Cuanto más alto el apoyo, más fácil.'},
+  {n:'Apoyo alto',t:'Manos en un apoyo firme a la altura de la cintura, como una encimera. Cuanto más alto el apoyo, más fácil.',anim:'highpush'},
   {n:'En el banco',t:'Manos en el banco. Es la versión de la figura.'},
-  {n:'De rodillas',t:'En el suelo, con las rodillas apoyadas y el cuerpo recto de la cabeza a las rodillas.',anim:'pushup'},
+  {n:'De rodillas',t:'En el suelo, con las rodillas apoyadas y el cuerpo recto de la cabeza a las rodillas.',anim:'kneepush'},
   {n:'Completa',t:'En el suelo, apoyado en las manos y en las puntas de los pies.',anim:'pushup'}]},
  pecho:{def:0,mat:true,list:[
   {n:'Con mancuernas',t:'Una mancuerna en cada mano. Siéntate en el borde del banco con ellas sobre los muslos y túmbate llevándolas al pecho. Al acabar, bájalas al pecho y siéntate; no las dejes caer a los lados. Es la versión de la figura.'},

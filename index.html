@@ -603,294 +603,10 @@ document.addEventListener('pointerdown',e=>{const f=e.target.closest&&e.target.c
 document.addEventListener('pointermove',e=>{if(G.drag) G.yawOff=G.drag.y0-(e.clientX-G.drag.x)*.6});
 ['pointerup','pointercancel'].forEach(n=>document.addEventListener(n,()=>{G.drag=null}));
 
-/* ============ Figure body (this page only) ============
-   One smooth body made in code, drawn on top of the shared demo engine: same poses, same equipment, a different person.
-   Every muscle is a simple shape; all of them are melted together and turned into a mesh once, in small slices so the phone never freezes.
-   After that the mesh bends with the joints the poses already give. Until it is ready, or if anything fails, the plain figure is shown. */
-const FIGURA=(()=>{
-  const cl=(x,a,b)=>x<a?a:x>b?b:x, ss=(a,b,x)=>{const t=cl((x-a)/(b-a),0,1);return t*t*(3-2*t)}, lerp=(a,b,u)=>a+(b-a)*u;
-  const THIGH=D.THIGH, SHIN=D.SHIN, UA=D.UA, FA=D.FA;
-  const LOOK={papa:{skin:'#c99f82',hair:'#5a524d',top:'#e9eceb',shorts:'#3c5364',shoe:'#3a4750',sole:'#f1f1ee'},mama:{skin:'#d3a98d',hair:'#6b4a38',top:'#dfe9e8',shorts:'#46596b',shoe:'#5d6f7c',sole:'#f4f3ef'}};
-
-  /* ---- shapes, in local coordinates [along, front, out] ---- */
-  const ell=(c,r)=>{const [a,b,d]=c,[p,q,s]=r, ip=1/p,iq=1/q,is=1/s, m=-Math.min(p,q,s); return (x,y,z)=>{x=(x-a)*ip;y=(y-b)*iq;z=(z-d)*is; const k0=Math.sqrt(x*x+y*y+z*z); x*=ip;y*=iq;z*=is; const k1=Math.sqrt(x*x+y*y+z*z); return k1<1e-6?m:k0*(k0-1)/k1}};
-  const cone=(a,b,r1,r2)=>{const X=b[0]-a[0],Y=b[1]-a[1],Z=b[2]-a[2], L=1/(X*X+Y*Y+Z*Z), a0=a[0],a1=a[1],a2=a[2]; return (x,y,z)=>{x-=a0;y-=a1;z-=a2; const t=cl((x*X+y*Y+z*Z)*L,0,1), p=x-X*t,q=y-Y*t,s=z-Z*t; return Math.sqrt(p*p+q*q+s*s)-(r1+(r2-r1)*t)}};
-  const smin=(a,b,k)=>{const h=k-Math.abs(a-b); return h>0?Math.min(a,b)-h*h*.25/k:Math.min(a,b)}, smax=(a,b,k)=>-smin(-a,-b,k);
-  const mix=(L,x,y,z)=>{let d=9; for(let i=0;i<L.length;i++) d=smin(d,L[i][0](x,y,z),L[i][1]); return d};
-
-  /* ---- the two bodies: each entry is a shape and how softly it melts into the rest ---- */
-  function shapes(w){
-    const v=(m,f)=>w?f:m, a=v(1,.87), g=v(1,.95), S={};
-    S.torso=[
-      [ell([.035,-.004,0],[v(.13,.135),.1,v(.152,.163)]),.05],[ell([.17,.004,0],[.18,v(.086,.079),v(.127,.113)]),.06],[ell([.325,.002,0],[.175,v(.101,.093),v(.149,.133)]),.06],
-      [cone([.47,-.01,.03],[.48,-.013,v(.148,.13)],v(.057,.05),v(.046,.04)),.06],[ell(v([.395,.052,.078],[.372,.05,.066]),v([.064,.04,.084],[.06,.052,.07])),.055],
-      [ell([.2,.064,.03],[.16,.028,.036]),.04],[ell([.17,.026,v(.1,.086)],[.115,.052,.036]),.05],[ell([.33,-.046,v(.1,.088)],[.145,.05,v(.058,.05)]),.05],
-      [ell([.43,-.06,.064],[.09,.036,.066]),.05],[ell([.14,-.066,.032],[.12,.03,.028]),.04],[cone([.61,-.008,.02],[.51,-.018,.12],v(.033,.028),v(.034,.028)),.06],[cone([.47,-.008,0],[.64,.012,0],v(.058,.049),v(.052,.043)),.05],
-      [ell([-.012,-.06,.078],[.096,v(.077,.08),v(.08,.082)]),.04],[ell([-.05,-.004,0],[.075,.076,.075]),.05]];
-    S.leg=[
-      [cone([0,0,0],[THIGH,0,0],v(.086,.088),.052*g),.05],[ell([.2,.034,.006],[.19,.05*g,.055*g]),.035],[ell([.335,.024,-.026],[.075,.032*g,.03*g]),.03],[ell([.19,-.036,0],[.18,.045*g,.055*g]),.035],[ell([.1,0,-.03],[.13,.056,.042]),.045],
-      [ell([THIGH-.004,.016,0],[.05,.04*g,.043*g]),.035],[ell([THIGH+.004,0,0],[.062,.046*g,.047*g]),.04],[cone([THIGH,0,0],[THIGH+SHIN,-.002,0],.049*g,.033*g),.035],[ell([THIGH+.13,-.03,-.014],[.115,.04*g,.036*g]),.03],[ell([THIGH+.115,-.026,.022],[.105,.037*g,.031*g]),.03],
-      [ell([THIGH+.14,.014,.01],[.14,.029*g,.029*g]),.03],[cone([THIGH+.3,-.022,0],[THIGH+SHIN+.02,-.034,0],.012,.012),.03]];
-    S.arm=[
-      [ell([.034,0,.004],[.09,.057*a,.049*a]),.05],[cone([0,0,0],[UA,0,0],.045*a,.038*a),.05],[ell([.17,.02,0],[.09,.031*a,.033*a]),.03],[ell([.145,-.022,.004],[.115,.033*a,.035*a]),.03],[ell([UA,-.004,0],[.05,.037*a,.038*a]),.035],
-      [cone([UA,0,0],[UA+FA,0,0],.036*a,.025*v(1,.92)),.03],[ell([UA+.08,.006,.011],[.095,.034*a,.034*a]),.03],[ell([UA+.09,-.012,-.008],[.1,.031*a,.031*a]),.03]];
-    /* hands: [along, palm side, thumb side] from the wrist. The closed one leaves room for a handle that runs across the palm, 7 cm from the wrist */
-    const F=[.031,.0105,-.0105,-.03], k=v(1,.93);
-    S.fist=[[ell([.045,-.013,0],[.047,.018,.041*k]),.02],[ell([.032,.004,.014],[.032,.02,.03*k]),.02]];
-    F.forEach((s,i)=>{const q=i===3?-.006:0; S.fist.push([cone([.084+q,-.017,s*k],[.101+q,.006,s*k],.0112*k,.0106*k),.007],[cone([.101+q,.006,s*k],[.08,.027,s*k],.0106*k,.0098*k),.004],[cone([.08,.027,s*k],[.058,.021,s*k],.0098*k,.009*k),.004])});
-    S.fist.push([cone([.03,.008,.036*k],[.06,.028,.038*k],.0135,.0115),.012],[cone([.06,.028,.038*k],[.082,.038,.017],.0115,.0095),.006],[cone([-.075,0,0],[.02,0,0],.0262*v(1,.92),.0256*v(1,.92)),.02]);
-    S.palm=[[ell([.045,0,0],[.05,.015,.042*k]),.02]]; F.forEach((s,i)=>{const e=[.152,.163,.156,.136][i]; S.palm.push([cone([.08,0,s*k],[e,.002,s*1.28*k],.0108*k,.008),.007])});
-    S.palm.push([cone([.022,.003,.032],[.056,.006,.06*k],.0135,.0115),.014],[cone([.056,.006,.06*k],[.088,.007,.072*k],.0115,.009),.006],[cone([-.075,0,0],[.01,0,0],.0262*v(1,.92),.0245*v(1,.92)),.02]);
-    /* head: [up, front, out] from its centre */
-    S.head=[[ell([.03,-.012,0],[.098,.1,v(.077,.075)]),.03],[ell([-.028,.03,0],[v(.086,.082),.06,v(.06,.056)]),.04],[cone([-.062,.004,.042],[-.098,.056,.012],v(.021,.017),v(.018,.015)),.035],[ell([-.1,.06,0],[.018,.019,v(.024,.018)]),.025],
-      [ell([-.02,.058,.036],[.022,.02,.02]),.03],[cone([.016,.089,0],[-.024,.104,0],.007,v(.0115,.0095)),.016],[ell([-.028,.094,.009],[.008,.009,.008]),.01],[cone([.031,.082,.01],[.029,.068,.044],v(.0095,.007),.007),.022],[ell([-.06,.083,0],[.011,.011,.022]),.018],
-      [ell([-.006,-.01,.077],[.029,.016,.0095]),.01],[cone([-.16,-.02,0],[-.04,-.016,0],v(.056,.047),v(.053,.046)),.04]];
-    S.socket=ell([.008,.099,.031],[.013,.011,.017]);
-    S.hair=w?[[ell([.036,-.016,0],[.107,.107,.089]),.02],[ell([-.045,-.045,0],[.1,.074,.088]),.05]]:[[ell([.034,-.014,0],[.106,.104,.085]),.02]];
-    S.line=w?f=>.074*ss(.02,.08,f)-.15*ss(.036,-.01,f):f=>.08*ss(.035,.085,f)-.05*ss(.012,-.06,f);   /* hairline: height for each distance to the front */
-    S.shoe=[[cone([-.034,-.036,0],[.09,-.048,.004],.038,.034),.03],[cone([.09,-.052,.005],[.154,-.057,.001],.034,.025),.03],[ell([-.004,-.006,0],[.049,.046,.037]),.03],[cone([.03,-.022,.001],[.1,-.045,.004],.035,.03),.03],[cone([-.045,-.066,0],[.155,-.069,.002],.033,.031),.012]];
-    return S;
-  }
-
-  const CUT={nc:[.625,.03,0],nr:[.15,.1,.082],a0:.012,a1:.012,ar:.08,hem:.06,waist:.118,leg:.205};   /* the top is tucked into the shorts */
-
-  /* ---- muscles as they are painted: [bone, centre, long direction, outward side, half sizes (long, deep, wide)] ---- */
-  const L0=THIGH, MUS={
-    /* a last 1 joins a piece to the one before it; without it a thin line is drawn between the two */
-    cuadriceps:[['L',[.2,.06,.004],[1,0,0],[0,1,0],[.18,.055,.038]],['L',[.225,.03,.055],[1,0,-.04],[0,.6,1],[.17,.055,.044]],['L',[.318,.034,-.042],[1,0,.12],[0,1,-1],[.1,.05,.042]]],
-    isquios:[['L',[.21,-.05,.03],[1,0,0],[0,-1,.3],[.18,.055,.04]],['L',[.21,-.05,-.03],[1,0,0],[0,-1,-.3],[.18,.055,.04]]],
-    gemelos:[['L',[L0+.13,-.045,-.027],[1,0,.05],[0,-1,-.3],[.115,.05,.037]],['L',[L0+.115,-.04,.03],[1,0,-.05],[0,-1,.4],[.104,.05,.036]]],
-    gluteos:[['T',[-.004,-.095,.08],[-.7,0,.6],[0,-1,0],[.098,.07,.072]],['T',[.012,-.055,.115],[1,0,.1],[0,-.6,1],[.05,.05,.045],1]],
-    pecho:[['T',[.4,.082,.062],[.1,0,1],[0,1,0],[.07,.055,.056]],['T',[.43,.05,.125],[.35,0,1],[0,1,0],[.06,.05,.036],1]],
-    hombros:[['A',[.04,.036,.02],[1,-.16,0],[0,1,.4],[.092,.045,.03]],['A',[.052,0,.04],[1,0,-.08],[0,0,1],[.105,.045,.03]],['A',[.04,-.036,.02],[1,.16,0],[0,-1,.4],[.092,.045,.03]]],
-    biceps:[['A',[.18,.036,0],[1,0,0],[0,1,0],[.092,.04,.035]]],
-    triceps:[['A',[.15,-.04,-.016],[1,0,0],[0,-1,-.2],[.11,.042,.026]],['A',[.14,-.032,.026],[1,0,0],[0,-1,.6],[.098,.042,.026]]],
-    antebrazos:[['A',[UA+.085,.024,.012],[1,0,0],[0,1,0],[.105,.04,.032]],['A',[UA+.09,-.022,.004],[1,0,0],[0,-1,0],[.105,.04,.03]]],
-    abdomen:[.325,.262,.2].map(u=>['T',[u,.085,.03],[0,0,1],[0,1,0],[.036,.055,.043]]).concat([['T',[.135,.085,.029],[1,0,0],[0,1,0],[.05,.06,.036]]]),
-    oblicuos:[['T',[.18,.045,.105],[1,-.35,.1],[0,.6,1],[.115,.055,.048]]],
-    dorsales:[['T',[.36,-.06,.118],[1,0,.3],[0,-1,.5],[.11,.06,.05]],['T',[.24,-.08,.078],[1,0,.42],[0,-1,.1],[.115,.055,.05],1],['T',[.13,-.085,.034],[1,0,.35],[0,-1,0],[.07,.045,.026],1]],
-    espaldaAlta:[['T',[.45,-.085,.03],[1,0,.1],[0,-1,0],[.12,.055,.034]],['T',[.555,-.03,.055],[-1,0,.9],[.4,-1,.2],[.066,.05,.034],1],['T',[.425,-.08,.1],[.45,0,1],[0,-1,0],[.056,.055,.042]]],
-    lumbares:[['T',[.14,-.085,.03],[1,0,0],[0,-1,0],[.115,.055,.027]]]};
-
-  /* ---- rest position: legs a little apart so they do not melt into each other, arms half way up so the shoulder bends about the same both ways ---- */
-  const REST=P({pel:[0,.925,0],aR:[0,68,0,68],aL:[0,68,0,68],fR:[0,.107,.29],fL:[0,.107,-.29]});
-
-  /* what the shared solver does not hand over: where each knee points and how each foot is turned */
-  function extra(J,def){
-    const x=def.xf, turn=p=>{ if(!x) return p; const c1=Math.cos(x.rx*R),s1=Math.sin(x.rx*R),c2=Math.cos(x.rz*R),s2=Math.sin(x.rz*R),y=p[1]*c1-p[2]*s1,z=p[1]*s1+p[2]*c1; return [p[0]*c2-y*s2,p[0]*s2+y*c2,z] };
-    J._z=turn([0,0,1]);
-    ['R','L'].forEach((s,i)=>{const g=i?-1:1, kq=def['kp'+s], kp=def.kp, u=norm(sub(J['an'+s],J['hip'+s])), pl=turn(kq||(kp?[kp[0],kp[1],g*kp[2]]:[1,.15,g*(def.ko==null?.15:def.ko)])); let k=sub(pl,mul(u,dot(pl,u)));
-      if(vlen(k)<1e-3) k=J.fw; J['kd'+s]=norm(k);
-      const t=sub(J['toe'+s],J['heel'+s]), h=sub(J['heel'+s],J['an'+s]); J['fd'+s]=norm(sub(mul(t,.045),mul(h,.005))); J['dn'+s]=norm(add(mul(h,.22),mul(t,.05)))});
-    return J;
-  }
-  /* how the hands hold things. Open hands: on the floor or a bench, or up against a wall. Closed: the handle's direction, and which way the palm looks */
-  const OPEN={floor:{a:[1,0,0],f:[0,-1,0],d:[0,-.044,0]},wall:{a:[0,1,0],f:[1,0,0],d:[.036,0,0]}};
-  const PALMS={scap:'floor',plank:'floor',pushup:'floor',kneepush:'floor',inclinepush:'floor',highpush:'floor',inclineplank:'floor',birddog:'floor',st_espalda2:'floor',st_gemelos:'wall',st_gemelos2:'wall'};
-  const AX={x:[1,0,0],y:[0,1,0],z:[0,0,1]}, UNDER={curl:1};
-  function gripOf(def){ if(def._g!==undefined) return def._g; let g=null; (def.eq||[]).forEach(e=>{ if(e.k==='db') g={ax:AX[e.ax]||AX.x,h:e.h}; else if(/^(barbell|pullbar|fixbar|kb|wheel)$/.test(e.k)) g={ax:AX.z,h:'RL'}; else if(e.k==='cable'&&!g) g={ax:/^(pushdown|chestpress)$/.test(def._k)?AX.z:AX.y,h:'RL'} }); return def._g=g }
-
-  /* frames of every bone: origin, along, front, out (out = away from the middle on each side) */
-  function frames(J,def){
-    const F={}, fr=(o,a,f,g)=>{a=norm(a); f=sub(f,mul(a,dot(f,a))); f=vlen(f)<1e-5?norm(cross(a,[0,0,1])):norm(f); return {o,a,f,s:mul(cross(a,f),g)}};
-    /* half way between two frames: keeps knees, elbows, hips and shoulders from pinching when they bend */
-    const half=(o,A,B,g)=>fr(o,add(A.a,B.a),vlen(add(A.f,B.f))>.2?add(A.f,B.f):A.f,g);
-    const sp=J.sp, pf=norm(cross(sp,def.xf?J._z:[0,0,1])), grip=gripOf(def);
-    F.pel=fr(J.pel,sp,pf,-1); F.chest=fr(add(J.pel,mul(sp,.5)),sp,J.fw,-1); F.head=fr(J.head,add(mul(norm(sub(J.head,J.chest)),.35),mul(sp,.65)),J.fw,-1);
-    ['R','L'].forEach((s,i)=>{const g=i?-1:1, hip=J['hip'+s],kn=J['kn'+s],an=J['an'+s],sh=J['sh'+s],el=J['el'+s],wr=J['wr'+s], th=norm(sub(kn,hip)), sk=norm(sub(an,kn)), u=norm(sub(el,sh)), w=norm(sub(wr,el));
-      const T=F['th'+s]=fr(hip,th,J['kd'+s],g), B=F['sk'+s]=fr(kn,sk,J['kd'+s],g); { const f=cross(cross(T.a,T.f),sk); B.f=vlen(f)>1e-4?norm(f):T.f; B.s=mul(cross(B.a,B.f),g) }
-      const down=fr(hip,mul(sp,-1),pf,g); F['hh'+s]=half(hip,down,T,g); F['kk'+s]=half(kn,T,B,g); F['ft'+s]={o:an,a:J['fd'+s],f:mul(J['dn'+s],-1),s:mul(cross(J['fd'+s],mul(J['dn'+s],-1)),g)};
-      /* arms: the crook of the elbow looks where the forearm folds to; with a straight arm, where it would look by itself */
-      const rest=norm(add(mul(sp,-.75),add(mul(J.rS,g*.55),mul(J.fw,.38)))), rf=norm(sub(J.fw,mul(rest,dot(J.fw,rest)))), c=dot(rest,u), ax=cross(rest,u), k=1/(1+Math.max(c,-.985));
-      const base=add(add(mul(rf,c),cross(ax,rf)),mul(ax,dot(ax,rf)*k)), fold=sub(w,mul(u,dot(w,u))), U=F['ua'+s]=fr(sh,u,add(mul(base,.22*(1-ss(.1,.5,vlen(fold)))+.02),fold),g);
-      let f=cross(cross(u,U.f),w); f=vlen(f)<1e-4?U.f:norm(f); const W=F['fa'+s]={o:el,a:w,f,s:mul(cross(w,f),g)};
-      const hang=fr(sh,add(mul(sp,-.7),mul(J.rS,g*.72)),J.fw,g); F['ss'+s]=half(sh,hang,U,g); F['ee'+s]=half(el,U,W,g);
-      /* hand */
-      const H=OPEN[def._p]; if(H){F['ha'+s]=fr(add(wr,H.d),H.a,H.f,g);return}
-      const over=cross(w,J.rS), inw=mul(J.rS,-g), side=sub(inw,mul(w,dot(inw,w))), q=ss(.25,.7,vlen(side)); let palm=add(mul(side,q),mul(over,1-q));
-      if(grip&&(grip.h==='M'||grip.h.indexOf(s)>=0)){ if(grip.ax===AX.z) palm=mul(over,UNDER[def._k]?-1:1); const n=cross(grip.ax,w); if(vlen(n)>.3) palm=mul(norm(n),dot(n,palm)<0?-1:1) }
-      F['ha'+s]=fr(wr,w,palm,g);
-    });
-    return F;
-  }
-  const loc=(F,x,y,z)=>{const o=F.o,a=F.a,f=F.f,s=F.s; x-=o[0];y-=o[1];z-=o[2]; return [x*a[0]+y*a[1]+z*a[2], x*f[0]+y*f[1]+z*f[2], x*s[0]+y*s[1]+z*s[2]]};
-
-  const NAMES=['pel','chest','head']; ['R','L'].forEach(s=>['hh','th','kk','sk','ft','ss','ua','ee','fa','ha'].forEach(n=>NAMES.push(n+s)));
-  const IX={}; NAMES.forEach((n,i)=>IX[n]=i);
-
-  /* ---- making one body; it hands back control every few milliseconds ---- */
-  function* make(who){
-    const T=G.T, w=who==='mama', S=shapes(w), C=LOOK[who], shw=D.SHW, B={who,shw:w?.174:.187,geo:{}}; D.SHW=B.shw; const J=extra(solve(REST,{ko:.02,toe:6}),{ko:.02}); D.SHW=shw;
-    ['R','L'].forEach(s=>{const d=norm(sub(J['an'+s],J['hip'+s])), k=[1,0,0]; J['kn'+s]=add(J['hip'+s],mul(d,THIGH)); J['an'+s]=add(J['hip'+s],mul(d,THIGH+SHIN)); J['kd'+s]=norm(sub(k,mul(d,dot(k,d))))});
-    const Z=B.rest=frames(J,{});
-    /* far from a limb its rough distance is enough: only what is near is worked out in full */
-    const near=(q,L,r)=>{const t=q[0]-cl(q[0],0,L); return Math.sqrt(t*t+q[1]*q[1]+q[2]*q[2])-r};
-    const parts=(x,y,z)=>{const b=loc(Z.pel,x,y,z), l=loc(Z.thR,x,y,z), a=loc(Z.uaR,x,y,z), nT=near(b,.58,.21), nL=near(l,THIGH+SHIN,.1), nA=near(a,UA+FA,.075);
-      return {b,l,a,dT:nT>.07?nT:mix(S.torso,b[0],b[1],b[2]),dL:nL>.07?nL:mix(S.leg,l[0],l[1],l[2]),dA:nA>.07?nA:mix(S.arm,a[0],a[1],a[2])}};
-    const whole=p=>smin(smin(p.dT,p.dL,.05),p.dA,.05), body=(x,y,z)=>whole(parts(x,y,z));
-    /* neck and arm openings, hems and hairline: the mesh goes a little past them and the exact edge is cut per pixel, so it is always clean */
-    const neckHole=ell(CUT.nc,CUT.nr), armHole=cone([CUT.a0,0,CUT.a1],[.4,0,.03],CUT.ar,.1), open=p=>Math.min(neckHole(p.b[0],p.b[1],p.b[2]),armHole(p.a[0],p.a[1],p.a[2]));
-    const inF=(F,L)=>(x,y,z)=>{const q=loc(F,x,y,z); return mix(L,q[0],q[1],q[2])};
-    const hb=(()=>{const a=Z.haR.a, o=add(Z.haR.o,mul(a,.045)), r=a.map(v=>.122*Math.abs(v)+.085*Math.sqrt(1-v*v)); return [o[0]-r[0],o[1]-r[1],o[2]-r[2],o[0]+r[0],o[1]+r[1],o[2]+r[2]]})();
-    const SURF={
-      skin:{f:body,box:[-.2,.05,0,.2,1.58,.8],h:.0165,k:0},
-      shorts:{f:(x,y,z)=>{const p=parts(x,y,z); return Math.max(smin(p.dT,p.dL,.05)-.012-.006*ss(.04,.2,p.l[0]),p.b[0]-CUT.waist-.014,p.l[0]-CUT.leg-.014)},box:[-.2,.62,0,.2,1.1,.38],h:.0165,k:.012},
-      top:{f:(x,y,z)=>{const p=parts(x,y,z), o=open(p); return Math.max(whole(p)-.0065-.0045*ss(0,.03,o)*ss(.1,.2,p.b[0]),CUT.hem-.014-p.b[0],-o-.014)},box:[-.2,.93,0,.2,1.58,.34],h:.0165,k:.011},
-      shoe:{f:(x,y,z)=>{const q=loc(Z.ftR,x,y,z); return smax(mix(S.shoe,q[0],q[1],q[2]),-(q[1]+.079),.008)},box:[-.13,-.02,.16,.24,.2,.4],h:.0115,k:-3},
-      head:{f:(x,y,z)=>{const q=loc(Z.head,x,y,z); return smax(mix(S.head,q[0],q[1],q[2]),-S.socket(q[0],q[1],q[2]),.014)},box:[-.14,1.46,0,.16,1.86,.12],h:.0088,k:-2},
-      hair:{f:(x,y,z)=>{const q=loc(Z.head,x,y,z); const o=q[0]-S.line(q[1]); return Math.max(mix(S.hair,q[0],q[1],q[2])+.005*(1-ss(0,.03,o)),-o-.014)},box:[-.17,1.46,0,.16,1.87,.12],h:.0115,k:-4},
-      fist:{f:inF(Z.haR,S.fist),box:hb,h:.0062,k:-1}, palm:{f:inF(Z.haR,S.palm),box:hb,h:.0062,k:-1}
-    };
-    /* how much each bone pulls a point */
-    const weights=(kind,x,y,z)=>{
-      if(kind==='shoe') return [['ftR',1]]; if(kind==='hair') return [['head',1]]; if(kind==='head'){const q=loc(Z.head,x,y,z), k=ss(-.15,-.07,q[0]); return [['head',k],['chest',1-k]]}
-      if(kind==='fist'||kind==='palm'){const q=loc(Z.haR,x,y,z), k=ss(-.012,.016,q[0]); return [['haR',k],['faR',1-k]]}
-      const p=parts(x,y,z), W={}, put=(n,v)=>{ if(v>.002) W[n]=(W[n]||0)+v}, tri=(t,A,H,E,k)=>{t=cl(t,0,1); const a=ss(0,1,cl(1-t*2,0,1)), b=ss(0,1,cl(t*2-1,0,1)); put(A,k*a); put(H,k*(1-a-b)); if(E) put(E,k*b); return k*b};
-      const arm=1/(1+Math.exp((p.dA-p.dT)/.02)), kA=ss(.18,.86,arm)*ss(-.06,.04,p.a[0]), up=p.b[0], chest=ss(.06,.36,up);
-      if(kA<1){const k=1-kA, line=p.l[0]-.55*Math.max(0,p.l[1])-(p.l[1]<0?.25*p.l[1]:0), leg=cl((line+.075)/.17,0,1)*ss(.12,-.02,up), a=ss(0,1,cl(1-leg*2,0,1)); put('pel',k*a*(1-chest)); put('chest',k*a*chest); const b=ss(0,1,cl(leg*2-1,0,1)); put('hhR',k*(1-a-b)); if(b>0) tri((p.l[0]-THIGH+.062)/.124,'thR','kkR','skR',k*b)}
-      if(kA>0){const t=cl((p.a[0]+.05)/.13,0,1), a=ss(0,1,cl(1-t*2,0,1)), b=ss(0,1,cl(t*2-1,0,1)); put('chest',kA*a); put('ssR',kA*(1-a-b)); if(b>0) tri((p.a[0]-UA+.05)/.1,'uaR','eeR','faR',kA*b)}
-      return Object.entries(W).sort((a,b)=>b[1]-a[1]).slice(0,4);
-    };
-    const E8=[[0,1],[0,2],[0,4],[1,3],[1,5],[2,3],[2,6],[3,7],[4,5],[4,6],[5,7],[6,7]];
-    for(const kind of Object.keys(SURF)){
-      const s=SURF[kind], h=s.h, cen=s.box[2]===0, bx=s.box.slice(), f=cen?(x,y,z)=>s.f(x,y,Math.abs(z)):s.f; if(cen) bx[2]=-h*2.5;   /* a little past the middle, trimmed below, so both halves meet exactly */
-      /* the surface as points and triangles ("surface nets"), only where it passes: the rest of the space is skipped in big steps */
-      const [x0,y0,z0,x1,y1,z1]=bx, nx=Math.ceil((x1-x0)/h)+1, ny=Math.ceil((y1-y0)/h)+1, nz=Math.ceil((z1-z0)/h)+1, V=new Float32Array(nx*ny*nz).fill(1), id=(i,j,k)=>i+nx*(j+ny*k), Q=4;
-      for(let k=0;k<nz;k+=Q){ for(let j=0;j<ny;j+=Q) for(let i=0;i<nx;i+=Q){const c=f(x0+(i+1.5)*h,y0+(j+1.5)*h,z0+(k+1.5)*h), far=Math.abs(c)>h*Q*1.35, i1=Math.min(nx,i+Q),j1=Math.min(ny,j+Q),k1=Math.min(nz,k+Q);
-          for(let q=k;q<k1;q++) for(let b=j;b<j1;b++) for(let a=i;a<i1;a++) V[id(a,b,q)]=far?c:f(x0+a*h,y0+b*h,z0+q*h)} yield }
-      const vid=new Int32Array(nx*ny*nz).fill(-1), pos=[], tri=[];
-      for(let k=0;k<nz-1;k++) for(let j=0;j<ny-1;j++) for(let i=0;i<nx-1;i++){let m=0; const c=[]; for(let q=0;q<8;q++){const v=V[id(i+(q&1),j+(q>>1&1),k+(q>>2))]; c.push(v); if(v<0) m|=1<<q} if(!m||m===255) continue;
-        let n=0,X=0,Y=0,Zz=0; for(const e of E8){const a=c[e[0]],b=c[e[1]]; if((a<0)===(b<0)) continue; const t=a/(a-b); n++; X+=lerp(e[0]&1,e[1]&1,t); Y+=lerp(e[0]>>1&1,e[1]>>1&1,t); Zz+=lerp(e[0]>>2,e[1]>>2,t)} vid[id(i,j,k)]=pos.length/3; pos.push(x0+(i+X/n)*h,y0+(j+Y/n)*h,z0+(k+Zz/n)*h)}
-      const quad=(a,b,c,d,fl)=>{ if(a<0||b<0||c<0||d<0) return; fl?tri.push(a,b,c,a,c,d):tri.push(a,c,b,a,d,c)};
-      for(let k=0;k<nz-1;k++) for(let j=0;j<ny-1;j++) for(let i=0;i<nx-1;i++){const o=V[id(i,j,k)]<0;
-        if(j&&k&&(V[id(i+1,j,k)]<0)!==o) quad(vid[id(i,j-1,k-1)],vid[id(i,j,k-1)],vid[id(i,j,k)],vid[id(i,j-1,k)],o);
-        if(i&&k&&(V[id(i,j+1,k)]<0)!==o) quad(vid[id(i-1,j,k-1)],vid[id(i-1,j,k)],vid[id(i,j,k)],vid[id(i,j,k-1)],o);
-        if(i&&j&&(V[id(i,j,k+1)]<0)!==o) quad(vid[id(i-1,j-1,k)],vid[id(i,j-1,k)],vid[id(i,j,k)],vid[id(i-1,j,k)],o)}
-      yield;
-      /* every point is moved onto the exact surface; its direction and how sheltered it is (soft shade in the folds) are read there */
-      const n=pos.length/3, nor=new Float32Array(n*3), shade=new Float32Array(n), wt=new Array(n), hid=new Uint8Array(n), use=new Uint8Array(n), e=.0016;
-      /* skin under the clothes is left out: it can never show through, and there is less to work out */
-      if(kind==='skin') for(let i=0;i<n;i++){const p=parts(pos[3*i],pos[3*i+1],Math.abs(pos[3*i+2])); hid[i]=(p.b[0]>.08&&open(p)>.016)||(p.b[0]<=.08&&p.l[0]<CUT.leg-.03&&p.dA>.02)?1:0; if(i%200===199) yield }
-      for(let q=0;q<tri.length;q+=3){const a=tri[q],b=tri[q+1],c=tri[q+2]; if(!(hid[a]&&hid[b]&&hid[c])) use[a]=use[b]=use[c]=1}
-      for(let i=0;i<n;i++){ if(!use[i]) continue; let x=pos[3*i],y=pos[3*i+1],z=pos[3*i+2],X=0,Y=0,Zz=0;
-        for(let it=0;it<3;it++){const a=f(x+e,y-e,z-e),b=f(x-e,y-e,z+e),c=f(x-e,y+e,z-e),d=f(x+e,y+e,z+e); X=a-b-c+d;Y=-a-b+c+d;Zz=-a+b-c+d; const l=Math.hypot(X,Y,Zz)||1; X/=l;Y/=l;Zz/=l; if(it<2){const st=cl((a+b+c+d)/4,-h*.6,h*.6); x-=X*st;y-=Y*st;z-=Zz*st}}
-        pos[3*i]=x;pos[3*i+1]=y;pos[3*i+2]=z;nor[3*i]=X;nor[3*i+1]=Y;nor[3*i+2]=Zz;
-        const r1=s.k>=0?.022:.01, r2=r1*2.4, far=s.k>=0?body:f, sh=(r1-far(x+X*r1,y+Y*r1,Math.abs(z+Zz*r1)*(cen?1:1)))/r1*.45+(r2-far(x+X*r2,y+Y*r2,Math.abs(z+Zz*r2)))/r2*.55; shade[i]=1-.5*cl(sh,0,1);
-        { /* cloth moves with the skin right under it, so one never comes through the other */ const u=s.k>0?body(x,y,Math.abs(z)):0; wt[i]=weights(kind,x-X*u,y-Y*u,cen?Math.max(0,z-Zz*u):z) } if(i%60===59) yield }
-      /* the whole surface: this half and its mirror; for parts across the middle the seam is snapped to the plane */
-      const base=new T.Color(C[kind]||C.skin).convertSRGBToLinear(), P2=[],N2=[],C2=[],K2=[],SI=[],SW=[],I2=[];
-      [1,-1].forEach((g2,side)=>{const map=new Int32Array(n).fill(-1);
-        for(let q=0;q<tri.length;q+=3){const t=[tri[q],tri[q+1],tri[q+2]]; if(cen&&t.every(i=>pos[3*i+2]<=0)) continue; if(hid[t[0]]&&hid[t[1]]&&hid[t[2]]) continue;
-          const o=t.map(i=>{ if(map[i]<0){map[i]=P2.length/3; const z=cen?Math.max(0,pos[3*i+2]):pos[3*i+2], mid=cen&&z<1e-6, m=mid?Math.hypot(nor[3*i],nor[3*i+1])||1:1; P2.push(pos[3*i],pos[3*i+1],z*g2); N2.push(nor[3*i]/m,nor[3*i+1]/m,mid?0:nor[3*i+2]*g2); C2.push(base.r*shade[i],base.g*shade[i],base.b*shade[i]); K2.push(s.k);
-              let sum=0; wt[i].forEach(v=>sum+=v[1]); for(let k=0;k<4;k++){const v=wt[i][k]; if(!v){SI.push(0);SW.push(0);continue} SI.push(IX[side?v[0].replace(/R$/,'L'):v[0]]); SW.push(v[1]/sum)} } return map[i]});
-          side?I2.push(o[0],o[2],o[1]):I2.push(o[0],o[1],o[2])}});
-      const geo=new T.BufferGeometry(), at=(nm,a,k)=>geo.setAttribute(nm,new T.Float32BufferAttribute(a,k)); at('position',P2,3); at('normal',N2,3); at('color',C2,3); at('aK',K2,1); at('skinWeight',SW,4); geo.setAttribute('skinIndex',new T.Uint16BufferAttribute(SI,4)); geo.setIndex(I2); B.geo[kind]=geo; yield }
-    return B;
-  }
-
-  /* ---- one material for everything: muscles, face and soles are drawn per pixel, so their edges stay sharp ---- */
-  const N=26, U={uN:{value:0},uE:{value:[]},uR:{value:[]},uHot:{value:null},uWarm:{value:null},uH:{value:[]},uF:{value:[]},uSole:{value:null},uHair:{value:null},uT:{value:[]},uL:{value:[]},uA:{value:[]},uFem:{value:0}};
-  function material(){
-    const T=G.T, v4=n=>Array.from({length:n},()=>new T.Vector4()); U.uE.value=v4(3*N); U.uR.value=v4(N); U.uH.value=v4(3); U.uF.value=v4(3); ['uT','uL','uA'].forEach(k=>U[k].value=v4(3)); ['uHot','uWarm','uSole','uHair'].forEach(k=>U[k].value=new T.Color());
-    const m=new T.MeshStandardMaterial({color:0xffffff,roughness:.7,metalness:0,vertexColors:true,skinning:true,side:T.DoubleSide,shadowSide:T.BackSide});
-    m.onBeforeCompile=s=>{ Object.assign(s.uniforms,U);
-      s.vertexShader='attribute float aK; varying float vK; varying vec3 vR;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vK=aK; vR=position;');
-      s.fragmentShader=`varying float vK; varying vec3 vR; uniform float uN; uniform vec4 uE[${3*N}]; uniform vec4 uR[${N}]; uniform vec3 uHot,uWarm,uSole,uHair; uniform vec4 uH[3],uF[3],uT[3],uL[3],uA[3]; uniform float uFem;
-      vec3 inF(vec4 a,vec4 b,vec4 c,vec4 p){ return vec3(dot(a,p),dot(b,p),dot(c,p)); }
-      float ellD(vec3 l,vec3 r){ vec3 a=l/r; float k0=length(a); return k0*(k0-1.)/max(length(a/r),1e-4); }\n`+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
-        { vec4 p=vec4(vR.xy,abs(vR.z),1.);           if(vK>-.5){ vec3 t=inF(uT[0],uT[1],uT[2],p);
-            if(vK>.0115){ float e=${CUT.leg}-inF(uL[0],uL[1],uL[2],p).x, w=${CUT.waist}-t.x; if(e<0.||w<0.) discard; diffuseColor.rgb*=mix(1.5,1.,smoothstep(.007,.009,e))*mix(.72,1.,smoothstep(.022,.0235,w)); }
-            else if(vK>.005){ vec3 a=inF(uA[0],uA[1],uA[2],p); float n=ellD(t-vec3(${CUT.nc.map(x=>x.toFixed(4))}),vec3(${CUT.nr.map(x=>x.toFixed(4))}));
-              vec3 v=a-vec3(${CUT.a0},0.,${CUT.a1}), w=vec3(${(.4-CUT.a0).toFixed(4)},0.,${(.03-CUT.a1).toFixed(4)}); float q=clamp(dot(v,w)/dot(w,w),0.,1.), m=length(v-w*q)-mix(${CUT.ar.toFixed(4)},.1,q), e=min(n,m); if(e<0.) discard; diffuseColor.rgb*=mix(.85,1.,smoothstep(.0065,.0085,e)); }
-            /* d1: distance to the nearest muscle, d2: to the next one; where they are equal runs the line between them */
-            float d1=9.,d2=9.,b1=0.,gd=9.,gi=-1.,gh=0.;
-            for(int i=0;i<${N};i++){ if(float(i)>=uN) break; float d=ellD(vec3(dot(uE[3*i],p),dot(uE[3*i+1],p),dot(uE[3*i+2],p)),uR[i].xyz), id=floor(uR[i].w*.5);
-              if(id==gi){ float h=max(.03-abs(gd-d),0.); gd=min(gd,d)-h*h*8.3; } else { if(gd<d1){d2=d1;d1=gd;b1=gh;} else d2=min(d2,gd); gd=d; gi=id; gh=mod(uR[i].w,2.); } }
-            if(gd<d1){d2=d1;d1=gd;b1=gh;} else d2=min(d2,gd);
-            float m=1.-smoothstep(.0005,.0035,d1-vK), line=smoothstep(.0,.0042,d2-d1), rim=1.-smoothstep(-.016,.004,d1-vK);
-            float lum=clamp(.62+.5*dot(diffuseColor.rgb,vec3(.45)),.62,1.); vec3 c=mix(uWarm,uHot,b1)*mix(1.,lum,.5)*mix(.7,1.,rim)*mix(.5,1.,line); diffuseColor.rgb=mix(diffuseColor.rgb,c,m); }
-          else if(vK<-1.5&&vK>-2.5){ vec3 h=vec3(dot(uH[0],p),dot(uH[1],p),dot(uH[2],p));
-            if(h.y>.03){ vec2 ey=vec2(h.x-.0075,h.z-.031); float white=1.-smoothstep(.86,1.12,length(ey/vec2(.0066,.0145))), eye=(1.-smoothstep(.0050,.0062,length(ey-vec2(.0012,0.))))*white, lid=(1.-smoothstep(.0009,.0021,abs(ey.x-(.0068-22.*ey.y*ey.y))))*(1.-smoothstep(.0135,.0165,abs(ey.y)));
-              float b=h.x-(.0305-.10*(h.z-.03)*step(.03,h.z)+.05*(h.z-.03)*step(h.z,.03)); float brow=(1.-smoothstep(.0024,.0046,abs(b)))*smoothstep(.010,.015,h.z)*(1.-smoothstep(.044,.050,h.z));
-              float lip=(1.-smoothstep(.75,1.15,length(vec2((h.x+.0605)/.0085,h.z/.0235)))); float mouth=(1.-smoothstep(.0007,.0021,abs(h.x+.0615-9.*h.z*h.z)))*(1.-smoothstep(.019,.0235,h.z));
-              diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.8,.78,.75),white*.8); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.045,.028,.02),eye); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.06,.04,.035),lid*.85); diffuseColor.rgb=mix(diffuseColor.rgb,uHair*.6,brow*.85); diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.93,.62,.58),lip*.7); diffuseColor.rgb*=1.-.45*mouth; } }
-          else if(vK<-3.5){ vec3 h=inF(uH[0],uH[1],uH[2],p); float l=uFem>.5?.074*smoothstep(.02,.08,h.y)-.15*(1.-smoothstep(-.01,.036,h.y)):.08*smoothstep(.035,.085,h.y)-.05*(1.-smoothstep(-.06,.012,h.y)); if(h.x<l) discard; }
-          else if(vK<-2.5){ float y=dot(uF[1],p); diffuseColor.rgb=mix(uSole*.92,diffuseColor.rgb,smoothstep(-.0615,-.0585,y)); } }`) };
-    return m;
-  }
-  const row=(v,o,n)=>v.set(n[0],n[1],n[2],-dot(n,o));
-
-  const A={ready:false,look:LOOK,ms:0}; let bodies={}, now=null, meshes=null, bones=null, sk=null, mat=null, job=null, sig='';
-  const setM=(F,m)=>m.set(F.a[0],F.f[0],F.s[0],F.o[0],F.a[1],F.f[1],F.s[1],F.o[1],F.a[2],F.f[2],F.s[2],F.o[2],0,0,0,1);
-  function wear(B){
-    const T=G.T; if(!mat) mat=material(); if(A.group) G.sc.remove(A.group); A.group=new T.Group(); meshes={};
-    if(!B.sk){B.bones=NAMES.map(n=>{const b=new T.Bone(); setM(B.rest[n],b.matrixWorld); return b}); B.sk=new T.Skeleton(B.bones)} bones=B.bones; sk=B.sk;
-    if(!B.m){B.m={}; const id=new T.Matrix4(); Object.keys(B.geo).forEach(k=>{const m=new T.SkinnedMesh(B.geo[k],mat); m.frustumCulled=false; m.castShadow=true; m.receiveShadow=true; m.bind(sk,id); B.m[k]=m})}
-    Object.keys(B.m).forEach(k=>{meshes[k]=B.m[k];A.group.add(B.m[k])}); G.sc.add(A.group); now=B; sig='';
-    const h=B.rest.head, f=B.rest.ftR, C=LOOK[B.who]; [h.a,h.f,h.s].forEach((v,i)=>row(U.uH.value[i],h.o,v)); [f.a,f.f,f.s].forEach((v,i)=>row(U.uF.value[i],f.o,v)); const Z=B.rest; [['uT',Z.pel],['uL',Z.thR],['uA',Z.uaR]].forEach(q=>[q[1].a,q[1].f,q[1].s].forEach((v,i)=>row(U[q[0]].value[i],q[1].o,v))); U.uFem.value=B.who==='mama'?1:0; U.uSole.value.set(C.sole).convertSRGBToLinear(); U.uHair.value.set(C.hair).convertSRGBToLinear();
-  }
-  /* which muscles are coloured: p = main ones, s = the ones that help */
-  function paint(p,s){
-    const Z=now.rest, FR={T:Z.pel,L:Z.thR,A:Z.uaR}; let n=0, id=0;
-    [[s,0],[p,1]].forEach(g=>g[0].forEach(name=>(MUS[name]||[]).forEach(m=>{ if(n>=N) return; if(!m[5]) id++; const F=FR[m[0]], w=v=>add(add(mul(F.a,v[0]),mul(F.f,v[1])),mul(F.s,v[2])), o=add(F.o,w(m[1])), a=norm(w(m[2])); let b=w(m[3]); b=norm(sub(b,mul(a,dot(b,a)))); const c=cross(a,b), E=U.uE.value; row(E[3*n],o,a);row(E[3*n+1],o,b);row(E[3*n+2],o,c); U.uR.value[n].set(m[4][0],m[4][1],m[4][2],2*id+g[1]); n++ }))); U.uN.value=n;
-  }
-  const budget=9;   /* milliseconds of work per picture while the body is being made */
-  function step(ms){ if(!job) return; const t=performance.now(); let r; do r=job.it.next(); while(!r.done&&performance.now()-t<ms); A.ms+=performance.now()-t; if(r.done){bodies[job.who]=r.value;job=null} }
-  function want(who){ if(bodies[who]||job&&job.who===who||A.off) return; A.ms=0; job={who,it:make(who)} }
-  /* before each picture: true when this body is the one to show */
-  A.frame=(J,def,who,p,s,all)=>{
-    if(A.off){ if(A.group) A.group.visible=false; return false }
-    try{ want(who); step(all?1e9:budget); const B=bodies[who]; if(!B){ if(A.group) A.group.visible=false; return false }
-      if(now!==B) wear(B); const g=p.join()+'|'+s.join(); if(g!==sig){sig=g;paint(p,s)}
-      const F=frames(J,def); NAMES.forEach((n,i)=>setM(F[n],bones[i].matrixWorld)); meshes.palm.visible=!!OPEN[def._p]; meshes.fist.visible=!meshes.palm.visible; A.group.visible=true; return A.ready=true;
-    }catch(e){A.off=true;A.err=e;if(A.group) A.group.visible=false;return false}
-  };
-  /* the bones follow the shoulder width of the body on show */
-  A.width=who=>bodies[who]&&!A.off?bodies[who].shw:.19;
-  A.extra=extra; A.tag=(def,key)=>{ if(def._k!==key){def._k=key;def._p=PALMS[key];def._g=undefined} };
-  A.warm=who=>{ if(!init3()) return; const go=()=>{ try{want(who);step(9)}catch(e){A.off=true;A.err=e} if(job&&!A.off) setTimeout(go,16) }; go() };
-  A.colours=(hot,warm)=>{ if(!U.uHot.value) return; U.uHot.value.set(hot).convertSRGBToLinear(); U.uWarm.value.set(warm).convertSRGBToLinear() };
-  A.has=who=>!!bodies[who];
-  A.stats=()=>({ms:Math.round(A.ms),points:now?Object.keys(now.geo).reduce((n,k)=>n+now.geo[k].attributes.position.count,0):0,err:A.err&&A.err.stack});
-  return A;
-})();
-/* back, calves and back of the arm: these start seen a little from behind, where the working muscles are */
-Object.entries({seatedrow:-35,latpull:-55,sarow:-35,legcurl:-40,pushdown:-40,calfraise:-45,slcalf:-45,st_isquios3:-25,st_gemelos:-30,st_gemelos2:-30}).forEach(e=>{ANIMS[e[0]].cam=e[1]});
-/* push-ups on the knees and on a high support: poses only this page uses */
-ANIMS.highpush={cam:18,cx:.7,cy:.82,ep:ANIMS.inclinepush.ep,eq:[{k:'box',x:[1.12,1.55],z:[-.45,.45],h:.9}],mv:1100,f:[
-  P(O({pel:[.4875,.836,0],t:35,hR:[1.208,.945,.23],hL:[1.208,.945,-.23],tpR:.2,tpL:.2},feet(0,.14,.08))),
-  P(O({pel:[.632,.709,0],t:48,hR:[1.208,.945,.23],hL:[1.208,.945,-.23],tpR:.25,tpL:.25},feet(0,.14,.08)))]};
-ANIMS.kneepush=O({},ANIMS.pushup,{seq:undefined,f:[
-  P({pel:[.87,.3,0],t:55.2,fR:[.1,.13,.08],fL:[.1,.13,-.08],tpR:3,tpL:3,hR:[1.33,.06,.23],hL:[1.33,.06,-.23]}),
-  P({pel:[.938,.141,0],t:78.5,fR:[.1,.13,.08],fL:[.1,.13,-.08],tpR:3,tpL:3,hR:[1.33,.06,.23],hL:[1.33,.06,-.23]})]});
-/* the shared engine keeps working as it is; these two steps only add the new body around it */
-const _solve=solve, _draw3=draw3, figWho=()=>typeof ST!=='undefined'&&ST.who==='mama'?'mama':'papa', words=s=>(s||'').split(' ').filter(Boolean);
-solve=function(q,def){ const w=D.SHW; D.SHW=FIGURA.width(figWho()); const J=_solve(q,def); D.SHW=w; return FIGURA.extra(J,def) };
-/* the camera comes as close as the whole movement allows, whichever way the figure is turned; never further away than the demo says */
-function closer(def){
-  if(def._v) return def._v; const pts=[], put=(a,m,still)=>pts.push([a[0],a[1],a[2],m,still]);   /* the last mark is for equipment: it only has to fit in the first view */
-  def.f.forEach(q=>{const J=solve(q,def); ['pel','chest','haR','haL','knR','knL','elR','elL','toeR','toeL','heelR','heelL'].forEach(k=>put(J[k],.07)); put(J.head,.13);
-    (def.eq||[]).forEach(e=>{ if(e.k==='barbell') [1,-1].forEach(s=>put(add(mul(add(J.haR,J.haL),.5),[0,0,s*(e.len||1.3)/2]),e.r||.14)); if(e.k==='pullbar') [1,-1].forEach(s=>put([J.haR[0],J.haR[1],s*e.len/2],.02)); if(e.k==='db') ['R','L'].forEach(s=>put(J['ha'+s],.12)); if(e.k==='plate') put([J.toeR[0]+.2,J.toeR[1],.2],.1) })});
-  (def.eq||[]).forEach(e=>{ if(e.k==='box'||e.k==='bench') e.x.forEach(a=>e.z.forEach(b=>put([a,e.h,b],0,1))); if(e.k==='cable') put([e.col[0],e.y,e.col[1]],.1,1); if(e.k==='post') put([e.x,Math.min(e.h,1.4),e.z],.05,1); if(e.k==='wall'&&!Array.isArray(e.x)) put([e.x,1.2,0],.1,1) });
-  const mid=a=>(Math.min(...a)+Math.max(...a))/2, cx=mid(pts.map(p=>p[0])), cy=Math.max(...pts.map(p=>p[1]+p[3]))/2-.02, was=def.dist||4.9, cam=def.cam==null?30:def.cam, s9=Math.sin(9*R), c9=Math.cos(9*R); let d=2.6;
-  for(let y=0;y<360;y+=30){const a=(cam+y)*R, sn=Math.sin(a), cs=Math.cos(a); pts.forEach(p=>{ if(p[4]&&y) return; const X=p[0]-cx,Y=p[1]-cy,Z=p[2], n=X*sn*c9+Y*s9+Z*cs*c9; d=Math.max(d,n+(Math.abs(X*cs-Z*sn)+p[3])/.262,n+(Math.abs(-X*sn*s9+Y*c9-Z*cs*s9)+p[3])/.226)})}
-  return def._v=d<was?{cam,cx,cy,dist:d}:def;
-}
-draw3=function(J,def){
-  const d=G.host&&G.host.dataset||{}; FIGURA.tag(def,G.key);
-  const on=FIGURA.frame(J,def,figWho(),words(d.p),words(d.s));
-  if(!G.rim){ const T=G.T; G.hemi=G.sc.children.find(x=>x.isHemisphereLight); G.rim=new T.DirectionalLight(0xe4edff,.5); G.rim.position.set(-3,3.2,-3.5); G.sc.add(G.rim) }
-  if(on&&!G.dyed){ G.dyed=true; FIGURA.colours('#c9281a','#ee9620') }
-  G.b.torso.parent.visible=!on; G.rim.visible=on; G.hemi.intensity=on?.66:.85; G.sun.intensity=on?.74:.7;
-  _draw3(J,closer(def));
-};
-/* when the phone changes between light and dark, the floor is coloured again */
-try{ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{G.host=null}) }catch(e){}
-
 /* ============ Gimnasio en Casa: rutina, estado y pantallas ============
    The 3D figure code above this point is copied at build time from the team app (index.html in the project root).
    Everything from here down belongs to this page only. Text shown to the reader is Spanish (Spain). */
-const APP_VERSION='2026.12.21.2112';
+const APP_VERSION='2026.12.21.2311';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=v=>(+v).toLocaleString('es-ES',{maximumFractionDigits:2});
@@ -1132,9 +848,9 @@ const STRETCH=[
    def = the version a person starts on · anim = a different figure for that version (otherwise the exercise's own figure is shown) */
 const LV={
  flexiones:{def:1,list:[
-  {n:'Apoyo alto',t:'Manos en un apoyo firme a la altura de la cintura, como una encimera. Cuanto más alto el apoyo, más fácil.',anim:'highpush'},
-  {n:'En el banco',t:'Manos en el borde del banco, algo más separadas que los hombros.'},
-  {n:'De rodillas',t:'En el suelo, con las rodillas apoyadas y el cuerpo recto de la cabeza a las rodillas.',anim:'kneepush'},
+  {n:'Apoyo alto',t:'Manos en un apoyo firme a la altura de la cintura, como una encimera. Cuanto más alto el apoyo, más fácil.'},
+  {n:'En el banco',t:'Manos en el banco. Es la versión de la figura.'},
+  {n:'De rodillas',t:'En el suelo, con las rodillas apoyadas y el cuerpo recto de la cabeza a las rodillas.',anim:'pushup'},
   {n:'Completa',t:'En el suelo, apoyado en las manos y en las puntas de los pies.',anim:'pushup'}]},
  pecho:{def:0,mat:true,list:[
   {n:'Con mancuernas',t:'Una mancuerna en cada mano. Siéntate en el borde del banco con ellas sobre los muslos y túmbate llevándolas al pecho. Al acabar, bájalas al pecho y siéntate; no las dejes caer a los lados. Es la versión de la figura.'},
@@ -1395,14 +1111,14 @@ let toastT=null;
 function toast(msg){const t=$('toast');t.textContent=msg;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{t.hidden=true},3600)}
 
 /* ============ Pantallas ============ */
-const figBlock=(anim,label,p,s)=>anim&&ANIMS[anim]?`<div class="fig" data-anim="${esc(anim)}" data-p="${esc((p||[]).join(' '))}" data-s="${esc((s||[]).join(' '))}" role="img" aria-label="Figura en 3D: ${esc(label)}"></div>
-    <div class="row" style="justify-content:center"><button class="chip" data-act="view" data-v="0">De lado</button><button class="chip" data-act="view" data-v="90">De frente</button><button class="chip" data-act="view" data-v="-90">Por detrás</button>${buildSeq(ANIMS[anim]).length?'<button class="chip" id="pause-btn" data-act="pause">Pausa</button>':''}</div>
+const figBlock=(anim,label)=>anim&&ANIMS[anim]?`<div class="fig" data-anim="${esc(anim)}" role="img" aria-label="Figura en 3D: ${esc(label)}"></div>
+    <div class="row" style="justify-content:center"><button class="chip" data-act="view" data-v="0">De lado</button><button class="chip" data-act="view" data-v="90">De frente</button>${buildSeq(ANIMS[anim]).length?'<button class="chip" id="pause-btn" data-act="pause">Pausa</button>':''}</div>
     <p class="small muted" style="text-align:center">También puedes girar la figura arrastrándola con el dedo.</p>`:'';
 const feelBlock=(p,s,txt)=>`<div class="feel">${mapa(p,s)}<div class="stack tight"><p>${esc(txt)}</p>
      <p class="small"><span class="key" style="background:var(--hot)"></span>Trabaja sobre todo${s.length?'<br><span class="key" style="background:var(--warm)"></span>También ayuda':''}</p></div></div>`;
 function demoBlock(id,fast){
   const e=EX[id], lvl=LV[id]&&LV[id].list[lvOf(id)], q=encodeURIComponent((e.video||e.name+' técnica')+(lvl&&lvOf(id)!==LV[id].def?' '+lvl.n:''));
-  let h='<div class="demo">'+figBlock((lvl&&lvl.anim)||e.anim,e.name,e.p,e.s);
+  let h='<div class="demo">'+figBlock((lvl&&lvl.anim)||e.anim,e.name);
   if(lvl) h+=`<p class="small note"><b>Tu versión: ${esc(lvl.n.toLowerCase())}.</b> ${esc(lvl.t)} Los pasos de abajo valen para todas las versiones; lo que cambia es ${LV[id].mat?'con qué se hace':'el apoyo o el recorrido'}.</p>`;
   h+=`<div class="stack tight"><h3>Cómo se hace</h3><ol>${e.how.map(x=>`<li>${esc(x)}</li>`).join('')}</ol><p class="small muted">Ritmo: ${esc(fast?'Este mes, sube rápido (1 segundo) y baja lento (3 segundos).':e.tempo)} Suelta el aire al hacer la fuerza.</p></div>`;
   h+=`<div class="stack tight"><h3>Dónde debes notarlo</h3>${feelBlock(e.p,e.s,e.feel)}<p class="small">${esc(e.avoid)}</p></div>`;
@@ -1488,11 +1204,10 @@ function stretchCard(c){
     h+=`<div class="ex" id="ex-${key}"${i?' style="border-top:1px solid var(--line);padding-top:14px"':''}><div class="row"><div class="grow"><h3>${esc(x.name)}</h3><span class="small muted">30 segundos${x.both?' por lado':''}</span></div><button class="chip" data-act="stretch" data-id="${x.id}">Reloj 30 s</button></div>
      ${L?`<div class="stack tight"><span class="small muted">Elige tu versión</span>${lvSeg(key)}</div>`:''}<p class="small">${esc(v&&v.t?v.t:x.how)}</p>${tip?`<p class="small note me"><b>Para ${PEOPLE[c.who]}:</b> ${esc(tip)}</p>`:''}
      <button data-act="demo" data-id="${key}" aria-expanded="${open}">${open?'Ocultar la explicación':'Ver cómo se hace'}</button>
-     ${open?`<div class="demo">${figBlock(anim,x.name+(v?', '+v.n.toLowerCase():''),x.p,x.s)}<div class="stack tight"><h3>Dónde debes notarlo</h3>${feelBlock(x.p,x.s,'Tensión suave en la zona marcada. Sin dolor y sin rebotes.')}</div></div>`:''}</div>`});
+     ${open?`<div class="demo">${figBlock(anim,x.name+(v?', '+v.n.toLowerCase():''))}<div class="stack tight"><h3>Dónde debes notarlo</h3>${feelBlock(x.p,x.s,'Tensión suave en la zona marcada. Sin dolor y sin rebotes.')}</div></div>`:''}</div>`});
   return h+`<label class="check"><input type="checkbox" id="stretch-ok" data-stretch="1" ${c.stretch?'checked':''}><span>Estiramientos hechos</span></label></section></div>`;
 }
 function viewSesion(){
-  FIGURA.warm(figWho());   /* gets the figure ready while the page is being read */
   const c=cur(), meta=DAYMETA[c.day], left=missing(c), nx=nextOf(c), m=MONTHS[c.m]||month();
   let h=`<header class="stack tight"><button class="linkbtn back" data-act="tab" data-v="entrenar">‹ Volver al inicio</button><div class="eyebrow">${PEOPLE[c.who]} · ${esc(fmtDate(c.at))}</div><h1>${meta.title}</h1><p class="muted">${esc(c.sub)}</p>
    <p class="small"><b>Mes ${c.m+1}: ${esc(m.name)}.</b> ${esc(SCH[c.sch].what)}${c.week===1&&c.sch!=='aprender'?' Primera semana: una serie menos.':''}</p></header>`;
